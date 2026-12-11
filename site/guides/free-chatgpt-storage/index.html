@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>ChatGPT Storage Full? How to Free Up Space | Space Trimmer</title>
+  <meta name="description" content="Check ChatGPT storage, remove saved files you no longer need, and understand why cleanup does not reset upload-rate limits. Native steps and Safari options.">
+  <link rel="canonical" href="https://foenkelito.github.io/Space-Trimmer/guides/free-chatgpt-storage/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Space Trimmer">
+  <meta property="og:title" content="ChatGPT storage full? How to free up space">
+  <meta property="og:description" content="Check the limit first, choose unwanted saved files, and understand when ChatGPT updates storage usage.">
+  <meta property="og:url" content="https://foenkelito.github.io/Space-Trimmer/guides/free-chatgpt-storage/">
+  <meta property="og:image" content="https://foenkelito.github.io/Space-Trimmer/assets/space-trimmer-preview.jpg">
+  <meta property="og:image:alt" content="Space Trimmer 0.6.4 popup and cleanup panel with a five-file synthetic shortlist before confirmation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Space Trimmer home"><img src="../../assets/mark.svg" width="34" height="34" alt=""><span>Space Trimmer</span></a>
+      <nav aria-label="Main navigation"><a href="../../#install">Install</a><a href="../../#guides">Guides</a><a href="../../#releases">Releases</a><a href="../../#support">Support</a><a href="../../#faq">FAQ</a><a class="nav-source" href="https://github.com/Foenkelito/Space-Trimmer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="main" class="guide container" tabindex="-1">
+    <article class="guide-content" aria-labelledby="guide-title">
+      <header class="guide-header">
+        <p class="guide-kicker"><a href="../../#guides">ChatGPT file cleanup guides</a></p>
+        <h1 id="guide-title">ChatGPT storage full? How to free up space</h1>
+        <p class="guide-lead">Check which limit you reached before deleting anything. Removing unwanted saved files can reduce storage usage. It will not reset a rolling upload-rate limit.</p>
+        <p class="guide-meta">By Foenkelito · Official guidance checked <time datetime="2026-12-11">December 11, 2026</time></p>
+      </header>
+
+      <nav class="guide-toc" aria-label="On this page"><ol><li><a href="#limit">Identify the limit</a></li><li><a href="#cleanup">Choose files to remove</a></li><li><a href="#quota">Understand Trash and storage updates</a></li><li><a href="#retention">Use a cleanup rule for a backlog</a></li></ol></nav>
+
+      <section id="limit" aria-labelledby="limit-title">
+        <h2 id="limit-title">Check storage before treating an upload error as clutter</h2>
+        <p>In Library on the web, open <strong>Settings → Storage</strong> to check saved-file usage. If your account shows Space instead, check the storage controls available in your account; labels can differ. <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">OpenAI documents the Library storage view.</a></p>
+        <p>Read any retry time in the upload error. OpenAI distinguishes saved storage from upload-rate limits and says failed upload attempts can sometimes count toward the rate limit. <a href="https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt">See the current upload troubleshooting guide.</a></p>
+        <div class="guide-table-wrap"><table class="guide-table"><caption>Three different reasons an upload may be blocked</caption><thead><tr><th scope="col">What you reached</th><th scope="col">What to do next</th></tr></thead><tbody><tr><th scope="row">Saved-file storage</th><td>Review stored files and remove copies you no longer need.</td></tr><tr><th scope="row">Upload-rate limit</th><td>Follow the displayed retry time. Deleting saved files does not reset it.</td></tr><tr><th scope="row">An individual file limit</th><td>Check the file’s size, type and applicable format limits.</td></tr></tbody></table></div>
+        <p>Limits vary with the account, plan and file type. Use the values shown in your account and the <a href="https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt">current official limits</a> rather than assuming a single storage allowance applies to everyone.</p>
+      </section>
+
+      <section id="cleanup" aria-labelledby="cleanup-title">
+        <h2 id="cleanup-title">Choose saved files you can do without</h2>
+        <p>Open Library, or Space → All → Your items on an account with Space. OpenAI’s <a href="https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt">Space guide</a> explains how personal files differ from shared content.</p>
+        <p>Start with known duplicates, obsolete exports or large generated bundles you already saved elsewhere. A few large files may matter more to storage than many small text files. Check the contents and keep a local copy when needed; file count alone does not tell you how many bytes a cleanup will release.</p>
+        <p>Use ChatGPT’s own controls for a small group, or follow the <a href="../bulk-delete-chatgpt-files/">bulk file cleanup guide</a> for a reviewed batch. Manage connected-provider originals in their own service; Space Trimmer does not delete them.</p>
+      </section>
+
+      <aside class="guide-callout" aria-labelledby="chat-storage-title">
+        <h2 id="chat-storage-title">Deleting conversations is a different decision</h2>
+        <p>Saved files and conversations have separate retention. A chat deletion dialog may offer to remove eligible associated files; clearing that option, or not seeing it, leaves separately saved files in place. <a href="https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt">OpenAI’s retention guide</a> describes the distinction. Review the saved copies separately before deciding what to remove.</p>
+      </aside>
+
+      <section id="quota" aria-labelledby="quota-title">
+        <h2 id="quota-title">You do not need to empty Trash to free saved-file space</h2>
+        <p>OpenAI says Library excludes files in Trash when it updates the storage total. The display may not change immediately. Emptying Trash is unnecessary for that update. <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">Read the official storage explanation.</a></p>
+        <p>Check the active file view and storage display after a small cleanup. Keep the report if you used Space Trimmer. A submitted request or a preview count alone is not proof that every intended file moved or that a quota update has finished.</p>
+      </section>
+
+      <section id="retention" aria-labelledby="retention-title">
+        <h2 id="retention-title">Use a cleanup rule when the backlog is large</h2>
+        <p>Space Trimmer is a free, independent Safari utility for macOS. It can keep a set number of your newest files across folders and protect additional files based on last recorded activity, then show the exact candidates under <strong>This run</strong>. The amount of storage recovered depends on the sizes of the files you move.</p>
+        <p>Fresh settings cap a run at five files, with keep 50 and seven days of extra age protection. Existing preferences can differ. Preview first, preserve important candidates and check the actual shortlist before authorizing a cleanup. See <a href="../delete-old-chatgpt-files/">how last recorded activity and age protection work</a>.</p>
+        <p><a class="text-link" href="../../#install">Review Safari installation options <span aria-hidden="true">↗</span></a></p>
+      </section>
+
+      <aside class="related-guides" aria-labelledby="related-title"><h2 id="related-title">Related guides</h2><ul><li><a href="../bulk-delete-chatgpt-files/">How to bulk delete ChatGPT files</a> — ChatGPT’s own controls and an exact reviewed shortlist.</li><li><a href="../delete-old-chatgpt-files/">How to delete old ChatGPT files</a> — keep recent work while reviewing older candidates.</li></ul></aside>
+      <p class="guide-sources">Space Trimmer is independent of OpenAI and Apple. ChatGPT controls storage accounting, recovery and service limits. Check <a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/TESTING.md">the test results</a> to see what was checked for your version.</p>
+    </article>
+  </main>
+  <footer class="site-footer container"><div class="footer-brand"><img src="../../assets/mark.svg" width="25" height="25" alt=""><span>Space Trimmer</span></div><p>Independent of OpenAI and Apple.<br>ChatGPT, Safari and Xcode belong to their respective owners.</p><nav aria-label="Footer navigation"><a href="https://github.com/Foenkelito/Space-Trimmer">Source</a><a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/LICENSE">MIT license</a><a href="https://github.com/Foenkelito/Space-Trimmer/issues">Issues</a></nav><small>© 2026 Foenkelito</small></footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: 13px;
+  --paper: #f8f7f3;
+  --card: #fff;
+  --ink: #142620;
+  --muted: #59665f;
+  --line: #dedfd8;
+  --accent: #0f766e;
+  --accent-dark: #0b5d57;
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; background: var(--paper); }
+body {
+  margin: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.welcome { min-height: 0; overflow-y: auto; padding: 26px 28px 16px; }
+.welcome > * { max-width: 540px; margin-left: auto; margin-right: auto; }
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark { width: 40px; height: 40px; flex: 0 0 auto; }
+.wordmark { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.035em; }
+.version { margin: 1px 0 0; font-size: 10px; color: var(--muted); }
+.intro { margin-top: 28px; }
+.eyebrow { color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 8px; }
+h1 { margin: 0; font-size: clamp(26px, 5.5vw, 36px); font-weight: 680; letter-spacing: -.045em; line-height: 1.1; }
+.lede { max-width: 39ch; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.extension-state { display: flex; gap: 8px; align-items: center; margin-top: 20px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.extension-state p { margin: 0; font-size: 11px; }
+.state-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #a8aea8; }
+body.state-on .state-dot { background: var(--accent); }
+body.state-off .state-dot { background: #a56a35; }
+body:not(.state-on):not(.state-off) .state-on,
+body:not(.state-on):not(.state-off) .state-off,
+body.state-on .state-off,
+body.state-on .state-unknown,
+body.state-off .state-on,
+body.state-off .state-unknown { display: none; }
+.setup-steps { list-style: none; padding: 0; margin-top: 20px; margin-bottom: 0; counter-reset: setup; }
+.setup-steps li { counter-increment: setup; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 11px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.setup-steps li:first-child { padding-top: 0; }
+.setup-steps li:last-child { border-bottom: 0; padding-bottom: 0; }
+.setup-steps li::before { content: counter(setup); display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #c6d8d1; border-radius: 50%; color: var(--accent); font-size: 11px; font-weight: 700; }
+h2 { margin: 0; font-size: 12px; font-weight: 700; }
+.setup-steps p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.address-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 9px; }
+code { color: var(--ink); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+button { appearance: none; border: 1px solid var(--line); border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
+.copy-space-link { min-height: 28px; padding: 4px 8px; color: var(--accent); background: var(--card); font-size: 10px; }
+.copy-space-link:hover { border-color: var(--accent); }
+.copy-status:empty { display: none; }
+.privacy-note { margin-top: 19px; margin-bottom: 0; color: var(--muted); font-size: 10px; }
+.setup-action { padding: 13px 28px 10px; border-top: 1px solid var(--line); background: var(--card); text-align: center; }
+.primary { width: 100%; max-width: 540px; min-height: 38px; padding: 8px 16px; color: #fff; background: var(--accent); border-color: var(--accent); }
+.primary:hover { background: var(--accent-dark); }
+.primary:active { transform: translateY(1px); }
+.setup-action p { margin: 6px 0 0; color: var(--muted); font-size: 9px; }
+:focus-visible { outline: 3px solid #70bdb3; outline-offset: 3px; }
+@media (max-height: 430px) {
+  .welcome { padding: 17px 22px 16px; }
+  .intro { margin-top: 20px; }
+  h1 { font-size: 27px; }
+  .setup-action { padding: 10px 22px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .primary:active { transform: none; } }

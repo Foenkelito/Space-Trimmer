@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Bulk Delete ChatGPT Library and Space Files | Space Trimmer</title>
+  <meta name="description" content="Review and bulk delete saved ChatGPT files in Library or Space. Compare native selection with a Safari cleanup plan, and understand Trash and recovery.">
+  <link rel="canonical" href="https://foenkelito.github.io/Space-Trimmer/guides/bulk-delete-chatgpt-files/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Space Trimmer">
+  <meta property="og:title" content="How to bulk delete ChatGPT Library and Space files">
+  <meta property="og:description" content="Native file selection, reviewed batch cleanup, and what to check before moving saved files to Trash.">
+  <meta property="og:url" content="https://foenkelito.github.io/Space-Trimmer/guides/bulk-delete-chatgpt-files/">
+  <meta property="og:image" content="https://foenkelito.github.io/Space-Trimmer/assets/space-trimmer-preview.jpg">
+  <meta property="og:image:alt" content="Space Trimmer 0.6.4 popup and cleanup panel with a five-file synthetic shortlist before confirmation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Space Trimmer home"><img src="../../assets/mark.svg" width="34" height="34" alt=""><span>Space Trimmer</span></a>
+      <nav aria-label="Main navigation"><a href="../../#install">Install</a><a href="../../#guides">Guides</a><a href="../../#releases">Releases</a><a href="../../#support">Support</a><a href="../../#faq">FAQ</a><a class="nav-source" href="https://github.com/Foenkelito/Space-Trimmer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="main" class="guide container" tabindex="-1">
+    <article class="guide-content" aria-labelledby="guide-title">
+      <header class="guide-header">
+        <p class="guide-kicker"><a href="../../#guides">ChatGPT file cleanup guides</a></p>
+        <h1 id="guide-title">How to bulk delete ChatGPT Library and Space files</h1>
+        <p class="guide-lead">For a small cleanup, select files in ChatGPT’s own interface and review the deletion. For a larger backlog, Space Trimmer adds a cleanup rule and an exact shortlist you can inspect before starting.</p>
+        <p class="guide-meta">By Foenkelito · Official guidance checked <time datetime="2026-12-11">December 11, 2026</time></p>
+      </header>
+
+      <nav class="guide-toc" aria-label="On this page"><ol><li><a href="#native">Use ChatGPT’s own controls</a></li><li><a href="#extension">Review a larger cleanup in Safari</a></li><li><a href="#after">Check the result and recovery options</a></li></ol></nav>
+
+      <section id="native" aria-labelledby="native-title">
+        <h2 id="native-title">Use ChatGPT’s own file controls</h2>
+        <ol>
+          <li><strong>Find your saved files.</strong> Open Library, or open Space → All → Your items if your account has Space. The names and layout vary by account. <a href="https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt">OpenAI explains where Your items appears.</a></li>
+          <li><strong>Select the files you intend to remove.</strong> On the web, Library supports selecting multiple files with their checkboxes. Choose <strong>Delete</strong>, review the selection and confirm. In Space, open <strong>Your items</strong> and use the file selection and Delete controls if your view offers them. <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">See OpenAI’s Library deletion instructions.</a></li>
+          <li><strong>Work in a manageable group.</strong> Start with files you recognize, such as superseded exports or duplicate drafts. Keep a separate copy of anything you may need later. Repeat only after checking the first group.</li>
+        </ol>
+        <p>This route needs no extension and works well when you can identify the unwanted files directly.</p>
+      </section>
+
+      <aside class="guide-callout" aria-labelledby="chat-note-title">
+        <h2 id="chat-note-title">File cleanup and chat deletion are separate</h2>
+        <p>Saved files can outlive the conversation that used them. Some chat deletion dialogs offer an option to remove eligible associated files; otherwise the saved copy remains. A deleted chat itself cannot be restored. <a href="https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt">Read OpenAI’s chat and file retention rules.</a></p>
+      </aside>
+
+      <section id="extension" aria-labelledby="extension-title">
+        <h2 id="extension-title">Review a larger cleanup with Space Trimmer</h2>
+        <p>Space Trimmer is an independent Safari extension for macOS. Its automatic mode keeps the newest N files you own in ChatGPT by their last recorded activity, with optional extra age protection. You still decide which files matter to you.</p>
+        <ol>
+          <li><a href="../../#install">Install Space Trimmer</a>, then open Space → All → Your items. The automatic mode covers files you own in ChatGPT, including images and files inside folders.</li>
+          <li>Review the keep count, extra age protection, batch size and maximum batches. Fresh settings use keep 50, seven days of extra protection, batches of five and a one-batch cap. Existing preferences can differ.</li>
+          <li>Choose <strong>Open cleanup panel</strong>, then <strong>Preview cleanup</strong>. Opening either interface moves nothing.</li>
+          <li>Inspect <strong>This run</strong>, which lists the planned files in the order it will process them. Preserve any candidate you want to retain. Search changes the view; it does not narrow the cleanup to matching names.</li>
+          <li>When the reviewed list matches your intent, check the authorization box, type the displayed <code>KEEP N</code> phrase and choose <strong>Start cleanup</strong>. Keep the tab active. <strong>Stop</strong> blocks new requests while an already-sent request settles.</li>
+        </ol>
+        <p>Shared items, files from connected services, Pages, sites and known hidden files are outside this cleanup scope. Changed candidates can be skipped. ChatGPT’s file services can change. Check the <a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/TESTING.md">test results and limits</a> before relying on a version.</p>
+      </section>
+
+      <section id="after" aria-labelledby="after-title">
+        <h2 id="after-title">Check the result before continuing</h2>
+        <p>Inspect the resulting report and ChatGPT’s own file view. A run limit, Stop or a skipped file can leave eligible files behind. Reports contain file details; review them before sharing.</p>
+        <p>Where Trash is available, recovery can last up to 30 days, subject to a shorter workspace policy. Removing a saved file can also remove project links; restoration may require adding it back to a shared project. <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">Check the current recovery guidance.</a> Space Trimmer never empties Trash.</p>
+      </section>
+
+      <aside class="related-guides" aria-labelledby="related-title"><h2 id="related-title">Related guides</h2><ul><li><a href="../free-chatgpt-storage/">How to free up ChatGPT file storage</a> — distinguish a storage cap from an upload-rate limit.</li><li><a href="../delete-old-chatgpt-files/">How to delete old ChatGPT files</a> — choose a cleanup rule and understand dates for last recorded activity.</li></ul></aside>
+      <p class="guide-sources">Space Trimmer is free under the MIT license and is independent of OpenAI and Apple.</p>
+    </article>
+  </main>
+  <footer class="site-footer container"><div class="footer-brand"><img src="../../assets/mark.svg" width="25" height="25" alt=""><span>Space Trimmer</span></div><p>Independent of OpenAI and Apple.<br>ChatGPT, Safari and Xcode belong to their respective owners.</p><nav aria-label="Footer navigation"><a href="https://github.com/Foenkelito/Space-Trimmer">Source</a><a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/LICENSE">MIT license</a><a href="https://github.com/Foenkelito/Space-Trimmer/issues">Issues</a></nav><small>© 2026 Foenkelito</small></footer>
+</body>
+</html>

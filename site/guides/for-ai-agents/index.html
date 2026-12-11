@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Space Trimmer Guide for AI Agents | Safari File Cleanup</title>
+  <meta name="description" content="Use Space Trimmer in Safari for a user-authorized ChatGPT cleanup. Translate retention rules, review the exact shortlist, adjust run limits and read the outcome.">
+  <link rel="canonical" href="https://foenkelito.github.io/Space-Trimmer/guides/for-ai-agents/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Space Trimmer">
+  <meta property="og:title" content="Space Trimmer guide for AI agents">
+  <meta property="og:description" content="A complete Safari workflow for authorized cleanup: retention settings, the exact This run shortlist, confirmation and reports.">
+  <meta property="og:url" content="https://foenkelito.github.io/Space-Trimmer/guides/for-ai-agents/">
+  <meta property="og:image" content="https://foenkelito.github.io/Space-Trimmer/assets/space-trimmer-preview.jpg">
+  <meta property="og:image:alt" content="Space Trimmer popup and cleanup panel with a synthetic five-file shortlist before confirmation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Space Trimmer home"><img src="../../assets/mark.svg" width="34" height="34" alt=""><span>Space Trimmer</span></a>
+      <nav aria-label="Main navigation"><a href="../../#install">Install</a><a href="../../#guides">Guides</a><a href="../../#releases">Releases</a><a href="../../#support">Support</a><a href="../../#faq">FAQ</a><a class="nav-source" href="https://github.com/Foenkelito/Space-Trimmer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="main" class="guide container" tabindex="-1">
+    <article class="guide-content" aria-labelledby="guide-title">
+      <header class="guide-header">
+        <p class="guide-kicker"><a href="../../#guides">ChatGPT file cleanup guides</a></p>
+        <h1 id="guide-title">Space Trimmer guide for AI agents</h1>
+        <p class="guide-lead">Use this guide to help a user review or clean up ChatGPT Space in Safari. The workflow follows the extension’s popup, page panel and local reports.</p>
+        <p>Start with the user’s cleanup rule, inspect the exact shortlist and use the panel’s confirmation controls only when the request covers those files.</p>
+        <p class="guide-meta">By Foenkelito · For Space Trimmer 0.6.4</p>
+      </header>
+
+      <nav class="guide-toc" aria-label="On this page"><ol><li><a href="#scope">Identify the user’s request</a></li><li><a href="#retention">Translate the cleanup rule</a></li><li><a href="#safari">Run the cleanup in Safari</a></li><li><a href="#panel-controls">Adjust the panel and run limits</a></li><li><a href="#downloads">Keep requested local copies</a></li></ol></nav>
+
+      <section id="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title">Identify what the user asked you to do</h2>
+        <p>Establish the intended account or workspace, how much recent work to keep, any files to preserve and a limit on moves. Installation and preview requests end before cleanup.</p>
+        <p>When the user wants to review the list first, show them <strong>This run</strong> and wait for their decision. Resolve an unclear scope before moving files. The guide explains the controls; permission comes from the user’s request.</p>
+      </section>
+
+      <section id="retention" aria-labelledby="retention-title">
+        <h2 id="retention-title">Translate the cleanup request</h2>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <caption>Retention settings for common requests</caption>
+            <thead><tr><th scope="col">User’s request</th><th scope="col">What to set</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Keep the newest 200 files and protect the last 10 days</th><td><strong>Keep latest</strong> <code>200</code>, <strong>Extra protection</strong> <code>10</code>. A file stays if either rule protects it.</td></tr>
+              <tr><th scope="row">Keep the newest 200 files only</th><td><strong>Keep latest</strong> <code>200</code>, <strong>Extra protection</strong> <code>0</code>. Enter <code>0</code> explicitly when you intend to turn off the age window.</td></tr>
+              <tr><th scope="row">Protect the last 10 days, with no separate keep count requested</th><td>Use <strong>Keep latest</strong> <code>1</code> and <strong>Extra protection</strong> <code>10</code>. Tell the user that automatic mode keeps at least the newest file, even if it is older than 10 days.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>“Newest” means last recorded activity: the most recent date ChatGPT provides for creating, uploading, modifying, processing or using a file. Use <strong>Keep latest files</strong> on <strong>Space → All → Your items</strong> for these configurable rules. The separate seven-day Documents mode has a fixed cutoff and a smaller scope.</p>
+        <p>With <strong>Files per batch</strong> set to <code>25</code> and <strong>Maximum batches</strong> set to <code>1</code>, the run can move at most 25 files. Setting the maximum to <code>0</code> includes all eligible files in the plan, so reserve that choice for a request covering the full cleanup. The <a href="../delete-old-chatgpt-files/">age-protection guide</a> explains how the keep count and age window work together.</p>
+      </section>
+
+      <section id="safari" aria-labelledby="safari-title">
+        <h2 id="safari-title">Run the cleanup in Safari</h2>
+        <ol>
+          <li><strong>Open the intended account.</strong> Use the installed extension or follow the <a href="../../#install">Safari installation steps</a> with a trusted extension-only ZIP or <code>extension/</code> folder. Check a supplied checksum when available, and let the user handle authentication or security prompts. In their signed-in Safari session, open <strong>Space → All → Your items</strong> and choose <strong>Keep latest files</strong>.</li>
+          <li><strong>Set the rule and preview.</strong> Choose <strong>Open cleanup panel</strong>. Set <strong>Keep latest</strong> and the day value under <strong>Extra protection</strong>. Expand <strong>Run limits</strong> for <strong>Files per batch</strong>, <strong>Maximum batches</strong> and <strong>Pause (seconds)</strong>. Choose <strong>Preview cleanup</strong> and wait for the inventory. If an earlier interrupted run appears, read <strong>Download the run log from this preview</strong> before acknowledging it.</li>
+          <li><strong>Inspect what will move.</strong> Open <strong>Inspect the complete frozen plan</strong> and select <strong>This run</strong>. Check names, last recorded activity and the order of the files. Use <strong>Preserve this exact file</strong> for exceptions, then review the updated shortlist. Search only changes the view; <strong>Other eligible files</strong> remain outside this run. For a long list, <strong>Export frozen plan</strong> includes the exact ordered IDs in <code>runTargetIds</code>. Keep that export and any view of it private.</li>
+          <li><strong>Confirm the reviewed run.</strong> When the user’s request covers the shortlist, select the panel’s authorization checkbox, type the displayed <code>KEEP N</code> phrase and choose <strong>Start cleanup</strong>. Use the Safari controls normally; let the user take over if a control or prompt is inaccessible. Keep the tab active. <strong>Stop</strong> blocks new requests while a request already sent settles. Changed candidates leave empty slots rather than drawing replacements.</li>
+          <li><strong>Check and report the result.</strong> Wait for the panel to show the outcome, then read <strong>Current report</strong> or <strong>Saved run log</strong>. Separate confirmed moves from skips, failures and unresolved files. Reaching a cap does not imply a fresh check of the whole file list. For <strong>Needs review</strong> or a request limit, save the report, respect any retry time and build a fresh preview before considering more moves. Leave ChatGPT Trash intact.</li>
+        </ol>
+      </section>
+
+      <section id="panel-controls" aria-labelledby="panel-controls-title">
+        <h2 id="panel-controls-title">Adjust the panel and run limits</h2>
+        <p>Drag the panel’s left edge to change its width, the bottom edge to change its height, or the lower-left corner for both. In <strong>Run limits</strong>, edit <strong>Files per batch</strong>, <strong>Maximum batches</strong> and <strong>Pause (seconds)</strong>.</p><p>Resize handles also work with the keyboard: use arrow keys, hold Shift for larger steps, or press Home to restore the natural panel size.</p>
+        <p>After preview, <strong>Edit limit</strong> beside <strong>This run, up to</strong> returns to those controls. Changes require a fresh preview and confirmation. Files you preserve remain excluded in later previews of the same open panel; review the new <strong>This run</strong> list each time.</p>
+      </section>
+
+      <section id="downloads" aria-labelledby="downloads-title">
+        <h2 id="downloads-title">Keep requested local copies</h2>
+        <p>If the user also requests local copies of their ChatGPT files, use ChatGPT’s own Download controls where available and verify the downloads before moving those files to Trash. See <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">OpenAI’s file management guide</a>.</p>
+      </section>
+
+      <aside class="related-guides" aria-labelledby="related-title"><h2 id="related-title">Related guides</h2><ul><li><a href="../bulk-delete-chatgpt-files/">Bulk delete ChatGPT files</a> — ChatGPT’s own controls and reviewed batch cleanup.</li><li><a href="../free-chatgpt-storage/">Free up ChatGPT file storage</a> — quota updates and upload-rate limits.</li><li><a href="../delete-old-chatgpt-files/">Delete old files while keeping recent work</a> — activity and age protection.</li></ul></aside>
+      <p class="guide-sources">Space Trimmer is free, MIT-licensed and independent of OpenAI and Apple. Foenkelito accepts optional contributions through <a href="https://ko-fi.com/foenkelito">Ko-fi</a>. The extension never empties Trash. Reports and plan exports contain file details and should remain private unless reviewed for sharing.</p>
+    </article>
+  </main>
+  <footer class="site-footer container"><div class="footer-brand"><img src="../../assets/mark.svg" width="25" height="25" alt=""><span>Space Trimmer</span></div><p>Independent of OpenAI and Apple.<br>ChatGPT, Safari and Xcode belong to their respective owners.</p><nav aria-label="Footer navigation"><a href="https://github.com/Foenkelito/Space-Trimmer">Source</a><a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/LICENSE">MIT license</a><a href="https://github.com/Foenkelito/Space-Trimmer/issues">Issues</a></nav><small>© 2026 Foenkelito</small></footer>
+</body>
+</html>

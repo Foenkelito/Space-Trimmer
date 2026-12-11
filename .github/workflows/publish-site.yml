@@ -1,0 +1,84 @@
+name: Publish website (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-publication
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false &&
+      vars.SPACE_TRIMMER_PAGES_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out approved main
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check website links and metadata
+        run: python3 tests/test_site_seo.py
+
+      - name: Validate site-only package
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path('site')
+          if root.is_symlink() or not root.is_dir():
+              raise SystemExit('site/ must be a real directory')
+          allowed = {'.html', '.css', '.svg', '.jpg', '.webp', '.xml', '.md'}
+          files = []
+          for path in root.rglob('*'):
+              relative = path.relative_to(root)
+              if path.is_symlink():
+                  raise SystemExit(f'Symlink excluded: {relative}')
+              if any(part.startswith('.') for part in relative.parts) and relative != Path('.nojekyll'):
+                  raise SystemExit(f'Hidden path excluded: {relative}')
+              if not path.is_file():
+                  continue
+              if path.stat().st_nlink != 1:
+                  raise SystemExit(f'Hard link excluded: {relative}')
+              if path.name != '.nojekyll' and path.suffix not in allowed:
+                  raise SystemExit(f'Unexpected website file: {relative}')
+              files.append(relative)
+          if not (root / 'index.html').is_file() or not files:
+              raise SystemExit('Website homepage is missing')
+          print(f'Validated {len(files)} website files under site/ only')
+          PY
+
+      - name: Read existing Pages configuration
+        uses: actions/configure-pages@v5
+        with:
+          enablement: false
+
+      - name: Upload website only
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish approved website artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

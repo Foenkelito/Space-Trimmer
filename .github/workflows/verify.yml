@@ -1,0 +1,30 @@
+name: Verify source
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js for executable tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run portable verifier
+        run: bash tools/VERIFY_PORTABLE.sh

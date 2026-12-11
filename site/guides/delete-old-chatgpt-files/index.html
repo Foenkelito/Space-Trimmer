@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Delete Old ChatGPT Files and Keep Recent Work | Space Trimmer</title>
+  <meta name="description" content="Review old ChatGPT files without confusing upload dates with recent activity. Learn native cleanup steps, keep-newest rules and extra age protection in Safari.">
+  <link rel="canonical" href="https://foenkelito.github.io/Space-Trimmer/guides/delete-old-chatgpt-files/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Space Trimmer">
+  <meta property="og:title" content="Delete old ChatGPT files while keeping recent work">
+  <meta property="og:description" content="Define what old means, keep recent work, and inspect exact candidates before moving files to Trash.">
+  <meta property="og:url" content="https://foenkelito.github.io/Space-Trimmer/guides/delete-old-chatgpt-files/">
+  <meta property="og:image" content="https://foenkelito.github.io/Space-Trimmer/assets/space-trimmer-preview.jpg">
+  <meta property="og:image:alt" content="Space Trimmer 0.6.4 popup and cleanup panel with a five-file synthetic shortlist before confirmation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Space Trimmer home"><img src="../../assets/mark.svg" width="34" height="34" alt=""><span>Space Trimmer</span></a>
+      <nav aria-label="Main navigation"><a href="../../#install">Install</a><a href="../../#guides">Guides</a><a href="../../#releases">Releases</a><a href="../../#support">Support</a><a href="../../#faq">FAQ</a><a class="nav-source" href="https://github.com/Foenkelito/Space-Trimmer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="main" class="guide container" tabindex="-1">
+    <article class="guide-content" aria-labelledby="guide-title">
+      <header class="guide-header">
+        <p class="guide-kicker"><a href="../../#guides">ChatGPT file cleanup guides</a></p>
+        <h1 id="guide-title">How to delete old ChatGPT files while keeping recent work</h1>
+        <p class="guide-lead">Decide whether “old” means uploaded long ago, inactive recently, or outside the newest files you want to keep. Those rules can select different documents. Preview the actual candidates before moving anything.</p>
+        <p class="guide-meta">By Foenkelito · Official guidance checked <time datetime="2026-12-11">December 11, 2026</time></p>
+      </header>
+
+      <nav class="guide-toc" aria-label="On this page"><ol><li><a href="#native">Review older files in ChatGPT</a></li><li><a href="#activity">Understand the activity rule</a></li><li><a href="#age">Combine a keep count with age protection</a></li><li><a href="#review">Review and confirm the exact run</a></li></ol></nav>
+
+      <section id="native" aria-labelledby="native-title">
+        <h2 id="native-title">Review older saved files in ChatGPT</h2>
+        <p>Find your files in Library, or Space → All → Your items if your account has Space. Projects remain a separate area. <a href="https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt">OpenAI’s Space guide</a> describes these views.</p>
+        <p>For a modest collection, inspect files you recognize as obsolete and select them in ChatGPT’s interface. Use the dates and details available to you, and keep copies of important work. Do not treat an old filename or an early upload date as evidence that a document is no longer needed.</p>
+        <p>The <a href="../bulk-delete-chatgpt-files/">bulk deletion guide</a> covers ChatGPT’s multiple-file selection. Available date filters and selection controls depend on your account and view.</p>
+      </section>
+
+      <section id="activity" aria-labelledby="activity-title">
+        <h2 id="activity-title">Space Trimmer uses last recorded activity</h2>
+        <p>Space Trimmer sorts your files by last recorded activity: the most recent date ChatGPT provides for creating, uploading, modifying, processing or using a file.</p>
+        <p>A file uploaded long ago can stay protected if it has more recent recorded activity. Only the dates ChatGPT supplies can be counted. The preview shows each file’s last recorded activity so you can check why it was included.</p>
+        <p>This automatic mode spans files you own in ChatGPT, including images and files inside folders. Shared items, connected services, Pages, sites and known hidden files are excluded. The cleanup can stop if the extension cannot interpret a file’s details.</p>
+      </section>
+
+      <section id="age" aria-labelledby="age-title">
+        <h2 id="age-title">Combine a keep count with extra age protection</h2>
+        <p>The keep count protects the newest N files in the completed preview. Extra age protection also retains files whose last recorded activity is within the chosen number of days.</p>
+        <aside class="guide-callout" aria-labelledby="example-title"><h3 id="example-title">Keeping 50 files plus seven days of recorded activity</h3><p>If 73 files have last recorded activity within seven days, all 73 stay protected. If only 12 are that recent, the newest 50 still stay. Files outside both protections become candidates for review.</p></aside>
+        <p>Fresh settings keep 50 files, add seven days of age protection and allow one batch of five. Review the saved settings in your popup because earlier preferences carry over. An explicit age value of zero turns off the extra age window while keeping the newest-file rule active.</p>
+        <p>This rule can retain more than N files. Individual exclusions, changed candidates, new arrivals, request failures or a configured run cap can also leave more files active. “Keep 50” does not guarantee that exactly 50 files will remain after every run.</p>
+      </section>
+
+      <section id="review" aria-labelledby="review-title">
+        <h2 id="review-title">Review the shortlist before confirming</h2>
+        <ol>
+          <li>Open the installed extension on Space → All → Your items and review the keep count and age protection.</li>
+          <li>Choose <strong>Open cleanup panel</strong>, then <strong>Preview cleanup</strong>. Review the inventory and protection reasons.</li>
+          <li>Inspect <strong>This run</strong> in the order the files will be processed. Preserve anything you need, then review the refreshed shortlist. Search only filters what is displayed.</li>
+          <li>When the reviewed plan matches your intent, check the authorization box, enter the displayed <code>KEEP N</code> phrase, then choose <strong>Start cleanup</strong>. Keep the tab active and inspect the report afterward.</li>
+        </ol>
+        <p>Space Trimmer does not schedule background cleanups or restart a saved run automatically. Build a fresh preview after an interruption, and check the <a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/TESTING.md">test results</a> for the version you use.</p>
+      </section>
+
+      <aside class="guide-callout" aria-labelledby="retention-note-title">
+        <h2 id="retention-note-title">Your cleanup rule does not replace workspace retention</h2>
+        <p>Enterprise, Edu and Healthcare saved files follow the workspace’s retention policy. Sorting by last recorded activity does not change those rules. <a href="https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt">Read OpenAI’s file retention guidance.</a> Where Trash is available, its recovery period can be shorter than 30 days under workspace policy. <a href="https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt">Check recovery before cleanup.</a></p>
+      </aside>
+
+      <aside class="related-guides" aria-labelledby="related-title"><h2 id="related-title">Related guides</h2><ul><li><a href="../bulk-delete-chatgpt-files/">How to bulk delete ChatGPT files</a> — compare ChatGPT’s own controls with reviewed batch cleanup.</li><li><a href="../free-chatgpt-storage/">How to free up ChatGPT file storage</a> — understand quota updates and upload-rate limits.</li></ul><p><a class="text-link" href="../../#install">See Space Trimmer installation options <span aria-hidden="true">↗</span></a></p></aside>
+      <p class="guide-sources">Space Trimmer is a free, MIT-licensed Safari utility for macOS, independent of OpenAI and Apple. It moves files to Trash and never empties it. Reports and plan exports can include exact file IDs; review them before sharing.</p>
+    </article>
+  </main>
+  <footer class="site-footer container"><div class="footer-brand"><img src="../../assets/mark.svg" width="25" height="25" alt=""><span>Space Trimmer</span></div><p>Independent of OpenAI and Apple.<br>ChatGPT, Safari and Xcode belong to their respective owners.</p><nav aria-label="Footer navigation"><a href="https://github.com/Foenkelito/Space-Trimmer">Source</a><a href="https://github.com/Foenkelito/Space-Trimmer/blob/main/LICENSE">MIT license</a><a href="https://github.com/Foenkelito/Space-Trimmer/issues">Issues</a></nav><small>© 2026 Foenkelito</small></footer>
+</body>
+</html>

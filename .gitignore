@@ -1,0 +1,11 @@
+build/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.zip
+*.tgz
+*.sha256
+SHA256SUMS
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/

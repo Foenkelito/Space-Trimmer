@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Local ChatGPT Library controlled delete DOM fixture</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    [data-scroll-root] { height: 520px; overflow-y: auto; }
+    [data-page-table-selectable-row="true"] { min-height: 56px; display: grid; grid-template-columns: 36px 1fr 160px 64px; }
+  </style>
+</head>
+<body>
+  <div data-scroll-root data-scroll-from-top>
+    <main id="main">
+      <section data-testid="page-table-marquee-selection-surface">
+        <div data-page-table-background="true">
+          <div role="grid" data-page-table-row-group="true" id="fixture-grid">
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_001">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_001"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 1.txt">Fixture document 1.txt</button></div>
+              <div role="gridcell">2026-08-17 23:01</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_001" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 1.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_002">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_002"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 2.txt">Fixture document 2.txt</button></div>
+              <div role="gridcell">2026-08-17 23:02</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_002" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 2.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_003">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_003"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 3.txt">Fixture document 3.txt</button></div>
+              <div role="gridcell">2026-08-17 23:03</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_003" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 3.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_004">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_004"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 4.txt">Fixture document 4.txt</button></div>
+              <div role="gridcell">2026-08-17 23:04</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_004" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 4.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_005">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_005"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 5.txt">Fixture document 5.txt</button></div>
+              <div role="gridcell">2026-08-17 23:05</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_005" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 5.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_006">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_006"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 6.txt">Fixture document 6.txt</button></div>
+              <div role="gridcell">2026-08-17 23:06</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_006" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 6.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_007">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_007"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 7.txt">Fixture document 7.txt</button></div>
+              <div role="gridcell">2026-08-17 23:07</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_007" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 7.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_008">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_008"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 8.txt">Fixture document 8.txt</button></div>
+              <div role="gridcell">2026-08-17 23:08</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_008" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 8.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_009">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_009"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 9.txt">Fixture document 9.txt</button></div>
+              <div role="gridcell">2026-08-17 23:09</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_009" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 9.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_010">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_010"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 10.txt">Fixture document 10.txt</button></div>
+              <div role="gridcell">2026-08-17 23:10</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_010" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 10.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_011">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_011"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 11.txt">Fixture document 11.txt</button></div>
+              <div role="gridcell">2026-08-17 23:11</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_011" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 11.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_012">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_012"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 12.txt">Fixture document 12.txt</button></div>
+              <div role="gridcell">2026-08-17 23:12</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_012" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 12.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_013">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_013"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 13.txt">Fixture document 13.txt</button></div>
+              <div role="gridcell">2026-08-17 23:13</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_013" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 13.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_014">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_014"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 14.txt">Fixture document 14.txt</button></div>
+              <div role="gridcell">2026-08-17 23:14</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_014" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 14.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_015">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_015"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 15.txt">Fixture document 15.txt</button></div>
+              <div role="gridcell">2026-08-17 23:15</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_015" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 15.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_016">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_016"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 16.txt">Fixture document 16.txt</button></div>
+              <div role="gridcell">2026-08-17 23:16</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_016" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 16.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_017">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_017"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 17.txt">Fixture document 17.txt</button></div>
+              <div role="gridcell">2026-08-17 23:17</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_017" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 17.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_018">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_018"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 18.txt">Fixture document 18.txt</button></div>
+              <div role="gridcell">2026-08-17 23:18</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_018" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 18.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_019">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_019"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 19.txt">Fixture document 19.txt</button></div>
+              <div role="gridcell">2026-08-17 23:19</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_019" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 19.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_020">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_020"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 20.txt">Fixture document 20.txt</button></div>
+              <div role="gridcell">2026-08-17 23:20</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_020" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 20.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_021">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_021"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 21.txt">Fixture document 21.txt</button></div>
+              <div role="gridcell">2026-08-17 23:21</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_021" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 21.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_022">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_022"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 22.txt">Fixture document 22.txt</button></div>
+              <div role="gridcell">2026-08-17 23:22</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_022" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 22.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_023">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_023"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 23.txt">Fixture document 23.txt</button></div>
+              <div role="gridcell">2026-08-17 23:23</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_023" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 23.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_024">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_024"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 24.txt">Fixture document 24.txt</button></div>
+              <div role="gridcell">2026-08-17 23:24</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_024" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 24.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_025">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_025"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 25.txt">Fixture document 25.txt</button></div>
+              <div role="gridcell">2026-08-17 23:25</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_025" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 25.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_026">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_026"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 26.txt">Fixture document 26.txt</button></div>
+              <div role="gridcell">2026-08-17 23:26</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_026" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 26.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_027">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_027"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 27.txt">Fixture document 27.txt</button></div>
+              <div role="gridcell">2026-08-17 23:27</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_027" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 27.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_028">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_028"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 28.txt">Fixture document 28.txt</button></div>
+              <div role="gridcell">2026-08-17 23:28</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_028" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 28.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_029">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_029"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 29.txt">Fixture document 29.txt</button></div>
+              <div role="gridcell">2026-08-17 23:29</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_029" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 29.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_030">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_030"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 30.txt">Fixture document 30.txt</button></div>
+              <div role="gridcell">2026-08-17 23:30</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_030" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 30.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_031">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_031"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 31.txt">Fixture document 31.txt</button></div>
+              <div role="gridcell">2026-08-17 23:31</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_031" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 31.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_032">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_032"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 32.txt">Fixture document 32.txt</button></div>
+              <div role="gridcell">2026-08-17 23:32</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_032" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 32.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_033">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_033"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 33.txt">Fixture document 33.txt</button></div>
+              <div role="gridcell">2026-08-17 23:33</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_033" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 33.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_034">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_034"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 34.txt">Fixture document 34.txt</button></div>
+              <div role="gridcell">2026-08-17 23:34</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_034" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 34.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_035">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_035"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 35.txt">Fixture document 35.txt</button></div>
+              <div role="gridcell">2026-08-17 23:35</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_035" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 35.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_036">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_036"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 36.txt">Fixture document 36.txt</button></div>
+              <div role="gridcell">2026-08-17 23:36</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_036" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 36.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_037">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_037"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 37.txt">Fixture document 37.txt</button></div>
+              <div role="gridcell">2026-08-17 23:37</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_037" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 37.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_038">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_038"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 38.txt">Fixture document 38.txt</button></div>
+              <div role="gridcell">2026-08-17 23:38</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_038" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 38.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_039">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_039"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 39.txt">Fixture document 39.txt</button></div>
+              <div role="gridcell">2026-08-17 23:39</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_039" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 39.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_040">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_040"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 40.txt">Fixture document 40.txt</button></div>
+              <div role="gridcell">2026-08-17 23:40</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_040" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 40.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_041">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_041"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 41.txt">Fixture document 41.txt</button></div>
+              <div role="gridcell">2026-08-17 23:41</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_041" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 41.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_042">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_042"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 42.txt">Fixture document 42.txt</button></div>
+              <div role="gridcell">2026-08-17 23:42</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_042" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 42.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_043">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_043"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 43.txt">Fixture document 43.txt</button></div>
+              <div role="gridcell">2026-08-17 23:43</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_043" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 43.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_044">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_044"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 44.txt">Fixture document 44.txt</button></div>
+              <div role="gridcell">2026-08-17 23:44</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_044" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 44.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_045">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_045"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 45.txt">Fixture document 45.txt</button></div>
+              <div role="gridcell">2026-08-17 23:45</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_045" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 45.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_046">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_046"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 46.txt">Fixture document 46.txt</button></div>
+              <div role="gridcell">2026-08-17 23:46</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_046" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 46.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_047">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_047"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 47.txt">Fixture document 47.txt</button></div>
+              <div role="gridcell">2026-08-17 23:47</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_047" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 47.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_048">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_048"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 48.txt">Fixture document 48.txt</button></div>
+              <div role="gridcell">2026-08-17 23:48</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_048" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 48.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_049">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_049"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 49.txt">Fixture document 49.txt</button></div>
+              <div role="gridcell">2026-08-17 23:49</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_049" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 49.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_050">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_050"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 50.txt">Fixture document 50.txt</button></div>
+              <div role="gridcell">2026-08-17 23:50</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_050" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 50.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_051">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_051"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 51.txt">Fixture document 51.txt</button></div>
+              <div role="gridcell">2026-08-17 23:51</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_051" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 51.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_052">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_052"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 52.txt">Fixture document 52.txt</button></div>
+              <div role="gridcell">2026-08-17 23:52</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_052" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 52.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_053">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_053"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 53.txt">Fixture document 53.txt</button></div>
+              <div role="gridcell">2026-08-17 23:53</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_053" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 53.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_054">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_054"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 54.txt">Fixture document 54.txt</button></div>
+              <div role="gridcell">2026-08-17 23:54</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_054" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 54.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_055">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_055"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 55.txt">Fixture document 55.txt</button></div>
+              <div role="gridcell">2026-08-17 23:55</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_055" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 55.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_056">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_056"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 56.txt">Fixture document 56.txt</button></div>
+              <div role="gridcell">2026-08-17 23:56</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_056" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 56.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_057">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_057"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 57.txt">Fixture document 57.txt</button></div>
+              <div role="gridcell">2026-08-17 23:57</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_057" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 57.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_058">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_058"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 58.txt">Fixture document 58.txt</button></div>
+              <div role="gridcell">2026-08-17 23:58</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_058" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 58.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_059">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_059"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 59.txt">Fixture document 59.txt</button></div>
+              <div role="gridcell">2026-08-17 23:59</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_059" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 59.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_060">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_060"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 60.txt">Fixture document 60.txt</button></div>
+              <div role="gridcell">2026-08-17 23:00</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_060" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 60.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_061">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_061"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 61.txt">Fixture document 61.txt</button></div>
+              <div role="gridcell">2026-08-17 23:01</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_061" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 61.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_062">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_062"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 62.txt">Fixture document 62.txt</button></div>
+              <div role="gridcell">2026-08-17 23:02</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_062" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 62.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_063">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_063"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 63.txt">Fixture document 63.txt</button></div>
+              <div role="gridcell">2026-08-17 23:03</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_063" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 63.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_064">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_064"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 64.txt">Fixture document 64.txt</button></div>
+              <div role="gridcell">2026-08-17 23:04</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_064" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 64.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_065">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_065"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 65.txt">Fixture document 65.txt</button></div>
+              <div role="gridcell">2026-08-17 23:05</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_065" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 65.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_066">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_066"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 66.txt">Fixture document 66.txt</button></div>
+              <div role="gridcell">2026-08-17 23:06</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_066" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 66.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_067">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_067"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 67.txt">Fixture document 67.txt</button></div>
+              <div role="gridcell">2026-08-17 23:07</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_067" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 67.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_068">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_068"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 68.txt">Fixture document 68.txt</button></div>
+              <div role="gridcell">2026-08-17 23:08</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_068" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 68.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_069">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_069"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 69.txt">Fixture document 69.txt</button></div>
+              <div role="gridcell">2026-08-17 23:09</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_069" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 69.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_070">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_070"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 70.txt">Fixture document 70.txt</button></div>
+              <div role="gridcell">2026-08-17 23:10</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_070" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 70.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_071">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_071"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 71.txt">Fixture document 71.txt</button></div>
+              <div role="gridcell">2026-08-17 23:11</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_071" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 71.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_072">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_072"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 72.txt">Fixture document 72.txt</button></div>
+              <div role="gridcell">2026-08-17 23:12</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_072" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 72.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_073">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_073"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 73.txt">Fixture document 73.txt</button></div>
+              <div role="gridcell">2026-08-17 23:13</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_073" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 73.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_074">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_074"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 74.txt">Fixture document 74.txt</button></div>
+              <div role="gridcell">2026-08-17 23:14</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_074" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 74.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_075">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_075"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 75.txt">Fixture document 75.txt</button></div>
+              <div role="gridcell">2026-08-17 23:15</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_075" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 75.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_076">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_076"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 76.txt">Fixture document 76.txt</button></div>
+              <div role="gridcell">2026-08-17 23:16</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_076" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 76.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_077">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_077"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 77.txt">Fixture document 77.txt</button></div>
+              <div role="gridcell">2026-08-17 23:17</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_077" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 77.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_078">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_078"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 78.txt">Fixture document 78.txt</button></div>
+              <div role="gridcell">2026-08-17 23:18</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_078" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 78.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_079">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_079"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 79.txt">Fixture document 79.txt</button></div>
+              <div role="gridcell">2026-08-17 23:19</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_079" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 79.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_080">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_080"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 80.txt">Fixture document 80.txt</button></div>
+              <div role="gridcell">2026-08-17 23:20</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_080" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 80.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_081">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_081"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 81.txt">Fixture document 81.txt</button></div>
+              <div role="gridcell">2026-08-17 23:21</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_081" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 81.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_082">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_082"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 82.txt">Fixture document 82.txt</button></div>
+              <div role="gridcell">2026-08-17 23:22</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_082" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 82.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_083">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_083"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 83.txt">Fixture document 83.txt</button></div>
+              <div role="gridcell">2026-08-17 23:23</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_083" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 83.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_084">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_084"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 84.txt">Fixture document 84.txt</button></div>
+              <div role="gridcell">2026-08-17 23:24</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_084" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 84.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_085">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_085"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 85.txt">Fixture document 85.txt</button></div>
+              <div role="gridcell">2026-08-17 23:25</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_085" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 85.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_086">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_086"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 86.txt">Fixture document 86.txt</button></div>
+              <div role="gridcell">2026-08-17 23:26</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_086" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 86.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_087">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_087"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 87.txt">Fixture document 87.txt</button></div>
+              <div role="gridcell">2026-08-17 23:27</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_087" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 87.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_088">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_088"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 88.txt">Fixture document 88.txt</button></div>
+              <div role="gridcell">2026-08-17 23:28</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_088" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 88.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_089">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_089"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 89.txt">Fixture document 89.txt</button></div>
+              <div role="gridcell">2026-08-17 23:29</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_089" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 89.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_090">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_090"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 90.txt">Fixture document 90.txt</button></div>
+              <div role="gridcell">2026-08-17 23:30</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_090" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 90.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_091">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_091"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 91.txt">Fixture document 91.txt</button></div>
+              <div role="gridcell">2026-08-17 23:31</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_091" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 91.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_092">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_092"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 92.txt">Fixture document 92.txt</button></div>
+              <div role="gridcell">2026-08-17 23:32</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_092" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 92.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_093">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_093"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 93.txt">Fixture document 93.txt</button></div>
+              <div role="gridcell">2026-08-17 23:33</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_093" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 93.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_094">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_094"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 94.txt">Fixture document 94.txt</button></div>
+              <div role="gridcell">2026-08-17 23:34</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_094" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 94.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_095">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_095"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 95.txt">Fixture document 95.txt</button></div>
+              <div role="gridcell">2026-08-17 23:35</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_095" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 95.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_096">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_096"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 96.txt">Fixture document 96.txt</button></div>
+              <div role="gridcell">2026-08-17 23:36</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_096" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 96.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_097">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_097"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 97.txt">Fixture document 97.txt</button></div>
+              <div role="gridcell">2026-08-17 23:37</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_097" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 97.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_098">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_098"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 98.txt">Fixture document 98.txt</button></div>
+              <div role="gridcell">2026-08-17 23:38</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_098" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 98.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_099">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_099"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 99.txt">Fixture document 99.txt</button></div>
+              <div role="gridcell">2026-08-17 23:39</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_099" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 99.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_100">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_100"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 100.txt">Fixture document 100.txt</button></div>
+              <div role="gridcell">2026-08-17 23:40</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_100" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 100.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_101">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_101"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 101.txt">Fixture document 101.txt</button></div>
+              <div role="gridcell">2026-08-17 23:41</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_101" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 101.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_102">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_102"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 102.txt">Fixture document 102.txt</button></div>
+              <div role="gridcell">2026-08-17 23:42</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_102" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 102.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_103">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_103"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 103.txt">Fixture document 103.txt</button></div>
+              <div role="gridcell">2026-08-17 23:43</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_103" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 103.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_104">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_104"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 104.txt">Fixture document 104.txt</button></div>
+              <div role="gridcell">2026-08-17 23:44</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_104" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 104.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_105">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_105"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 105.txt">Fixture document 105.txt</button></div>
+              <div role="gridcell">2026-08-17 23:45</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_105" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 105.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_106">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_106"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 106.txt">Fixture document 106.txt</button></div>
+              <div role="gridcell">2026-08-17 23:46</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_106" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 106.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_107">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_107"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 107.txt">Fixture document 107.txt</button></div>
+              <div role="gridcell">2026-08-17 23:47</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_107" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 107.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_108">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_108"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 108.txt">Fixture document 108.txt</button></div>
+              <div role="gridcell">2026-08-17 23:48</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_108" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 108.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_109">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_109"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 109.txt">Fixture document 109.txt</button></div>
+              <div role="gridcell">2026-08-17 23:49</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_109" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 109.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_110">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_110"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 110.txt">Fixture document 110.txt</button></div>
+              <div role="gridcell">2026-08-17 23:50</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_110" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 110.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_111">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_111"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 111.txt">Fixture document 111.txt</button></div>
+              <div role="gridcell">2026-08-17 23:51</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_111" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 111.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_112">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_112"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 112.txt">Fixture document 112.txt</button></div>
+              <div role="gridcell">2026-08-17 23:52</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_112" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 112.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_113">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_113"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 113.txt">Fixture document 113.txt</button></div>
+              <div role="gridcell">2026-08-17 23:53</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_113" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 113.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_114">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_114"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 114.txt">Fixture document 114.txt</button></div>
+              <div role="gridcell">2026-08-17 23:54</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_114" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 114.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_115">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_115"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 115.txt">Fixture document 115.txt</button></div>
+              <div role="gridcell">2026-08-17 23:55</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_115" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 115.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_116">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_116"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 116.txt">Fixture document 116.txt</button></div>
+              <div role="gridcell">2026-08-17 23:56</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_116" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 116.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_117">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_117"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 117.txt">Fixture document 117.txt</button></div>
+              <div role="gridcell">2026-08-17 23:57</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_117" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 117.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_118">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_118"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 118.txt">Fixture document 118.txt</button></div>
+              <div role="gridcell">2026-08-17 23:58</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_118" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 118.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_119">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_119"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 119.txt">Fixture document 119.txt</button></div>
+              <div role="gridcell">2026-08-17 23:59</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_119" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 119.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_120">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_120"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 120.txt">Fixture document 120.txt</button></div>
+              <div role="gridcell">2026-08-17 23:00</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_120" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 120.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_121">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_121"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 121.txt">Fixture document 121.txt</button></div>
+              <div role="gridcell">2026-08-17 23:01</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_121" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 121.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_122">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_122"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 122.txt">Fixture document 122.txt</button></div>
+              <div role="gridcell">2026-08-17 23:02</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_122" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 122.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_123">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_123"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 123.txt">Fixture document 123.txt</button></div>
+              <div role="gridcell">2026-08-17 23:03</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_123" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 123.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_124">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_124"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 124.txt">Fixture document 124.txt</button></div>
+              <div role="gridcell">2026-08-17 23:04</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_124" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 124.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_125">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_125"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 125.txt">Fixture document 125.txt</button></div>
+              <div role="gridcell">2026-08-17 23:05</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_125" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 125.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_126">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_126"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 126.txt">Fixture document 126.txt</button></div>
+              <div role="gridcell">2026-08-17 23:06</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_126" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 126.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_127">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_127"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 127.txt">Fixture document 127.txt</button></div>
+              <div role="gridcell">2026-08-17 23:07</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_127" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 127.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_128">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_128"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 128.txt">Fixture document 128.txt</button></div>
+              <div role="gridcell">2026-08-17 23:08</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_128" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 128.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_129">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_129"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 129.txt">Fixture document 129.txt</button></div>
+              <div role="gridcell">2026-08-17 23:09</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_129" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 129.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_130">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_130"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 130.txt">Fixture document 130.txt</button></div>
+              <div role="gridcell">2026-08-17 23:10</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_130" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 130.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_131">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_131"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 131.txt">Fixture document 131.txt</button></div>
+              <div role="gridcell">2026-08-17 23:11</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_131" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 131.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_132">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_132"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 132.txt">Fixture document 132.txt</button></div>
+              <div role="gridcell">2026-08-17 23:12</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_132" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 132.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_133">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_133"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 133.txt">Fixture document 133.txt</button></div>
+              <div role="gridcell">2026-08-17 23:13</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_133" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 133.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_134">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_134"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 134.txt">Fixture document 134.txt</button></div>
+              <div role="gridcell">2026-08-17 23:14</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_134" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 134.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_135">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_135"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 135.txt">Fixture document 135.txt</button></div>
+              <div role="gridcell">2026-08-17 23:15</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_135" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 135.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_136">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_136"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 136.txt">Fixture document 136.txt</button></div>
+              <div role="gridcell">2026-08-17 23:16</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_136" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 136.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_137">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_137"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 137.txt">Fixture document 137.txt</button></div>
+              <div role="gridcell">2026-08-17 23:17</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_137" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 137.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_138">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_138"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 138.txt">Fixture document 138.txt</button></div>
+              <div role="gridcell">2026-08-17 23:18</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_138" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 138.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_139">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_139"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 139.txt">Fixture document 139.txt</button></div>
+              <div role="gridcell">2026-08-17 23:19</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_139" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 139.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_140">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_140"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 140.txt">Fixture document 140.txt</button></div>
+              <div role="gridcell">2026-08-17 23:20</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_140" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 140.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_141">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_141"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 141.txt">Fixture document 141.txt</button></div>
+              <div role="gridcell">2026-08-17 23:21</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_141" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 141.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_142">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_142"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 142.txt">Fixture document 142.txt</button></div>
+              <div role="gridcell">2026-08-17 23:22</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_142" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 142.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_143">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_143"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 143.txt">Fixture document 143.txt</button></div>
+              <div role="gridcell">2026-08-17 23:23</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_143" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 143.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_144">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_144"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 144.txt">Fixture document 144.txt</button></div>
+              <div role="gridcell">2026-08-17 23:24</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_144" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 144.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_145">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_145"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 145.txt">Fixture document 145.txt</button></div>
+              <div role="gridcell">2026-08-17 23:25</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_145" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 145.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_146">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_146"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 146.txt">Fixture document 146.txt</button></div>
+              <div role="gridcell">2026-08-17 23:26</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_146" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 146.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_147">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_147"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 147.txt">Fixture document 147.txt</button></div>
+              <div role="gridcell">2026-08-17 23:27</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_147" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 147.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_148">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_148"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 148.txt">Fixture document 148.txt</button></div>
+              <div role="gridcell">2026-08-17 23:28</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_148" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 148.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_149">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_149"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 149.txt">Fixture document 149.txt</button></div>
+              <div role="gridcell">2026-08-17 23:29</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_149" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 149.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_150">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_150"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 150.txt">Fixture document 150.txt</button></div>
+              <div role="gridcell">2026-08-17 23:30</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_150" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 150.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_151">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_151"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 151.txt">Fixture document 151.txt</button></div>
+              <div role="gridcell">2026-08-17 23:31</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_151" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 151.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_152">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_152"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 152.txt">Fixture document 152.txt</button></div>
+              <div role="gridcell">2026-08-17 23:32</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_152" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 152.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_153">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_153"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 153.txt">Fixture document 153.txt</button></div>
+              <div role="gridcell">2026-08-17 23:33</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_153" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 153.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_154">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_154"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 154.txt">Fixture document 154.txt</button></div>
+              <div role="gridcell">2026-08-17 23:34</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_154" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 154.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_155">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_155"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 155.txt">Fixture document 155.txt</button></div>
+              <div role="gridcell">2026-08-17 23:35</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_155" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 155.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_156">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_156"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 156.txt">Fixture document 156.txt</button></div>
+              <div role="gridcell">2026-08-17 23:36</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_156" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 156.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_157">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_157"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 157.txt">Fixture document 157.txt</button></div>
+              <div role="gridcell">2026-08-17 23:37</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_157" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 157.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_158">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_158"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 158.txt">Fixture document 158.txt</button></div>
+              <div role="gridcell">2026-08-17 23:38</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_158" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 158.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_159">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_159"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 159.txt">Fixture document 159.txt</button></div>
+              <div role="gridcell">2026-08-17 23:39</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_159" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 159.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_160">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_160"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 160.txt">Fixture document 160.txt</button></div>
+              <div role="gridcell">2026-08-17 23:40</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_160" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 160.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_161">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_161"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 161.txt">Fixture document 161.txt</button></div>
+              <div role="gridcell">2026-08-17 23:41</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_161" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 161.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_162">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_162"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 162.txt">Fixture document 162.txt</button></div>
+              <div role="gridcell">2026-08-17 23:42</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_162" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 162.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_163">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_163"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 163.txt">Fixture document 163.txt</button></div>
+              <div role="gridcell">2026-08-17 23:43</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_163" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 163.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_164">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_164"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 164.txt">Fixture document 164.txt</button></div>
+              <div role="gridcell">2026-08-17 23:44</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_164" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 164.txt">⋯</button></div>
+            </div>
+          </div>
+          <div data-page-table-row-item="true">
+            <div role="row" tabindex="-1" aria-selected="false" data-page-table-selectable-row="true" data-page-table-selection-id="libfile_fixture_165">
+              <div role="gridcell">
+                <button type="button" tabindex="-1" aria-hidden="true" data-testid="artifact-checkbox-bridge-libfile_fixture_165"></button>
+              </div>
+              <div role="gridcell"><button aria-label="Fixture document 165.txt">Fixture document 165.txt</button></div>
+              <div role="gridcell">2026-08-17 23:45</div>
+              <div role="gridcell"><button type="button" data-testid="file-row-actions-libfile_fixture_165" aria-haspopup="menu" aria-label="Open actions menu for Fixture document 165.txt">⋯</button></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

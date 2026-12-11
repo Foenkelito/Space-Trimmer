@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" data-popup-state="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Space Trimmer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M8 10h16M8 16h12M8 22h8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <div><h1>Space Trimmer</h1><p class="brand-caption">Review older ChatGPT files.</p></div>
+      </div>
+      <span class="version">v0.6.4</span>
+    </header>
+
+    <p id="boot-status" class="boot-status" role="status" aria-live="polite">
+      Loading Space Trimmer… If this message remains, open About.
+    </p>
+
+    <nav class="tabs" role="tablist" aria-label="Extension sections">
+      <button id="tab-run" class="tab-button active" type="button" role="tab" data-tab-target="run" aria-selected="true" aria-controls="panel-run" tabindex="0">Run</button>
+      <button id="tab-settings" class="tab-button" type="button" role="tab" data-tab-target="settings" aria-selected="false" aria-controls="panel-settings" tabindex="-1">Settings</button>
+      <button id="tab-diagnostics" class="tab-button" type="button" role="tab" data-tab-target="diagnostics" aria-selected="false" aria-controls="panel-diagnostics" tabindex="-1">About</button>
+    </nav>
+
+    <form id="settings-form" class="content-form">
+      <div class="scroll-region">
+        <section id="panel-run" class="tab-panel" role="tabpanel" aria-labelledby="tab-run" data-tab-panel="run">
+          <section class="space-hero" data-space-only>
+            <div class="context-row"><p id="space-scope-description" class="eyebrow">Space → All → Your items</p><div class="view-links"><a href="https://chatgpt.com/space?tab=all" target="_blank" rel="noopener">All files</a><span aria-hidden="true">/</span><a href="https://chatgpt.com/space?tab=all&amp;category=documents" target="_blank" rel="noopener">Documents</a></div></div>
+            <h2 data-space-keep-only>Keep your latest files.</h2>
+            <h2 data-space-age-only>Keep the last seven days.</h2>
+            <p class="hero-description" data-space-keep-only>Owned files and images across folders.</p>
+            <p class="hero-description" data-space-age-only>Preview older files in Documents.</p>
+            <label class="select-field mode-field"><span>Cleanup mode</span><select id="space-retention-mode"><option value="KEEP_NEWEST">Keep latest files</option><option value="AGE_DAYS">Keep last 7 days · Documents</option></select></label>
+            <div class="retention-control" data-space-keep-only>
+              <label for="space-keep-count"><span>Keep the newest</span><small id="retention-hint">By latest file activity</small></label>
+              <div class="retention-value"><input id="space-keep-count" type="number" min="1" max="1000000" step="1" aria-describedby="retention-hint"><span aria-hidden="true">files</span></div>
+            </div>
+            <p class="age-description" data-space-age-only>Files modified within 7 days stay protected. Review up to 5 older files per batch in the page panel.</p>
+          </section>
+
+          <p class="notice neutral" data-library-only>Using the classic Library view. <a href="https://chatgpt.com/space?tab=all" target="_blank" rel="noopener">Open Space</a> for automatic cleanup.</p>
+
+          <div class="launch-action">
+            <section id="space-upgrade-review" class="notice warning upgrade-review" data-space-only hidden aria-labelledby="space-upgrade-title">
+              <h3 id="space-upgrade-title">Review inherited Space limits</h3>
+              <p>0.6.3 could save preferences when opening the panel. A saved zero may not be an intentional choice. New default limits do not replace saved preferences.</p>
+              <p id="space-upgrade-summary"></p>
+              <p>Review these limits before opening automatic Space cleanup. Safer defaults keep 50 files, use batches of 5, stop after one batch and protect the last 7 days. Neither choice starts cleanup.</p>
+              <div class="upgrade-actions"><button id="space-upgrade-safe" class="primary" type="button">Use safer default limits</button><button id="space-upgrade-keep" type="button">Keep saved limits</button></div>
+            </section>
+            <button id="open-panel" accesskey="p" class="primary full-width" type="button">Open cleanup panel</button>
+            <p class="action-caption" data-space-only>Preview and confirm before moving files to Trash.</p>
+          </div>
+
+          <div class="trash-disclosure" data-space-only>
+            <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 6h11m-8.5 0V4.5h6V6m-7.5 0 .7 10h7.6l.7-10M8.4 9v4.5m3.2-4.5v4.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Files move to Trash.<br><span>Space Trimmer does not permanently delete files.</span></p>
+          </div>
+
+          <section class="space-options" data-space-only>
+            <details class="option-disclosure" data-space-keep-only>
+              <summary><span>Batch settings</span><small>Size, timing &amp; limits</small></summary>
+              <div class="disclosure-content field-grid two">
+                <label><span>Files per batch</span><input id="space-batch-size" type="number" min="1" max="100" step="1"></label>
+                <label><span>Pause (seconds)</span><input id="space-pause-seconds" type="number" min="0" max="60" step="0.001"></label>
+                <label><span>Protect the last (days)</span><input id="space-minimum-age-days" type="number" min="0" max="365000" step="any"><small>Use 0 for no age protection.</small></label>
+                <label><span>Maximum batches</span><input id="space-max-batches" type="number" min="0" max="1000000" step="1"><small>Use 0 to continue until the plan is finished.</small></label>
+              </div>
+            </details>
+            <details class="option-disclosure scope-disclosure">
+              <summary><span>Location &amp; scope</span></summary>
+              <div class="disclosure-content"><p id="space-eligibility-description">Open Space → All → Your items for cleanup across stored files.</p></div>
+            </details>
+            <div class="preference-row"><span class="local-note"><span class="local-dot" aria-hidden="true"></span>Local preferences</span><button id="save-space-settings" class="text-button" type="button">Save preferences</button></div>
+          </section>
+
+          <p class="notice library-disclosure" data-library-only>
+            Older files move to Trash. After bounded retries, unresolved files may move to <strong>Deletion failures</strong> and remain stored. Permanent deletion is excluded.
+          </p>
+
+          <section class="card compact-card" data-library-only>
+            <h2>Core run</h2>
+            <div class="field-grid two">
+              <label>
+                <span>Keep newest</span>
+                <input id="keep-count" type="number" min="1" max="1000" step="1" required>
+              </label>
+              <label>
+                <span>Batch size</span>
+                <input id="batch-size" type="number" min="1" max="100" step="1" required>
+              </label>
+              <label>
+                <span>Attempts per batch</span>
+                <input id="delete-retries" type="number" min="1" max="10" step="1" required>
+              </label>
+              <label>
+                <span>Maximum batches</span>
+                <input id="max-batches" type="number" min="0" max="10000" step="1" required>
+                <small>0 means unlimited.</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="card compact-card" data-library-only>
+            <h2>Start behavior</h2>
+            <label>
+              <span>Configured start mode</span>
+              <select id="auto-start">
+                <option value="MANUAL">Manual</option>
+                <option value="FREEZE">Automatically freeze only</option>
+                <option value="ONE">Automatically delete one batch</option>
+                <option value="REPEAT">Automatically delete all older files in this scope</option>
+              </select>
+            </label>
+            <div class="field-grid two top-gap">
+              <label>
+                <span>Start delay (seconds)</span>
+                <input id="auto-start-delay" type="number" min="0" max="30" step="0.5" required>
+              </label>
+              <label>
+                <span>Pause between batches</span>
+                <input id="batch-pause" type="number" min="0" max="10" step="0.1" required>
+              </label>
+            </div>
+            <label class="top-gap">
+              <span>Rows added while running</span>
+              <select id="arrival-policy">
+                <option value="PROTECT_AND_CONTINUE">Protect them and continue</option>
+                <option value="STOP">Stop before the next batch</option>
+              </select>
+            </label>
+            <p id="auto-warning" class="notice warning hidden"></p>
+          </section>
+
+          <section class="card summary-card compact-card" data-library-only>
+            <h2>Effective run</h2>
+            <dl class="summary-grid">
+              <dt>Keep</dt><dd id="summary-keep">—</dd>
+              <dt>Batch</dt><dd id="summary-batch">—</dd>
+              <dt>Batch attempts</dt><dd id="summary-retries">—</dd>
+              <dt>Native error retries</dt><dd id="summary-native-retries">—</dd>
+              <dt>Start</dt><dd id="summary-start">—</dd>
+              <dt>Batch cap</dt><dd id="summary-cap">—</dd>
+              <dt>Concurrent rows</dt><dd id="summary-arrivals">—</dd>
+              <dt>Report</dt><dd id="summary-report">—</dd>
+            </dl>
+          </section>
+
+          <section class="card launch-card compact-card" data-library-only>
+            <h2>Launch on the current tab</h2>
+            <p>Space: <code>https://chatgpt.com/space?tab=all</code> or the same URL with <code>&amp;category=documents</code>. Open its preview above. The older Library view retains the configured workflow below.</p>
+
+            <div class="authorization top-gap">
+              <h3>One-time automatic launch authorization</h3>
+              <p class="small">These declarations and the confirmation phrase are never stored.</p>
+              <label class="check"><input id="confirm-documents" type="checkbox"> <span>I confirm this scope: <strong id="scope-description">Detecting Library view…</strong>.</span></label>
+              <label class="check"><input id="confirm-sort" type="checkbox"> <span>Modified is newest first: shortest time since modification first.</span></label>
+              <label class="check"><input id="confirm-stable" type="checkbox"> <span>Search is clear, uploads and filter changes are paused, and no rows are selected.</span></label>
+
+              <div id="destructive-arm" class="hidden top-gap">
+                <label>
+                  <span>Type exactly <code id="required-phrase">—</code></span>
+                  <input id="confirmation-phrase" type="text" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="check"><input id="arm-destructive" type="checkbox"> <span>I authorize this one automatic deletion run.</span></label>
+              </div>
+
+              <button id="open-and-start" class="danger full-width top-gap" type="button">Open and start configured action</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-settings" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-settings" data-tab-panel="settings">
+          <p class="notice neutral" data-space-only>Space preferences are on the Run tab. These controls apply to the classic Library view.</p>
+          <section class="card compact-card first-card">
+            <p class="eyebrow">Classic Library</p><h2>Timing &amp; retries</h2>
+            <div class="field-grid two">
+              <label>
+                <span>Selection-clear passes</span>
+                <input id="clear-passes" type="number" min="1" max="10" step="1" required>
+              </label>
+              <label>
+                <span>Native “Try again” retries</span>
+                <input id="native-error-retries" type="number" min="0" max="10" step="1" required>
+                <small>0 stops instead of pressing Try again.</small>
+              </label>
+              <label>
+                <span>Pause before native retry (seconds)</span>
+                <input id="native-error-retry-pause" type="number" min="0.5" max="30" step="0.5" required>
+              </label>
+              <label>
+                <span>Selection click delay (ms)</span>
+                <input id="selection-delay" type="number" min="0" max="1000" step="10" required>
+              </label>
+              <label>
+                <span>Protected-set load timeout (seconds)</span>
+                <input id="first-n-timeout" type="number" min="30" max="900" step="5" required>
+              </label>
+              <label>
+                <span>No-progress timeout (seconds)</span>
+                <input id="no-progress-timeout" type="number" min="10" max="300" step="5" required>
+              </label>
+              <label>
+                <span>Attempt timeout (seconds)</span>
+                <input id="attempt-timeout" type="number" min="30" max="900" step="5" required>
+              </label>
+              <label>
+                <span>Freeze stability checks</span>
+                <input id="freeze-stability-rounds" type="number" min="1" max="10" step="1" required>
+              </label>
+              <label>
+                <span>Pause between freeze checks (seconds)</span>
+                <input id="freeze-stability-pause" type="number" min="0.25" max="10" step="0.25" required>
+              </label>
+              <label>
+                <span>Report detail</span>
+                <select id="report-detail">
+                  <option value="REDACTED">Redacted: counts and fingerprints</option>
+                  <option value="FULL">Full: filenames and Library IDs</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="card compact-card">
+            <h2>Local preferences</h2>
+            <label class="check"><input id="auto-download" type="checkbox"> <span>Automatically download a final report.</span></label>
+            <label class="check"><input id="show-protected" type="checkbox"> <span>Show protected filenames and identities in the page panel.</span></label>
+            <label class="check"><input id="remember-settings" type="checkbox"> <span>Remember settings in local extension storage.</span></label>
+          </section>
+
+          <section class="card compact-card">
+            <h2>Settings file</h2>
+            <div class="button-grid">
+              <button id="save" class="primary" type="submit">Save settings</button>
+              <button id="reset" type="button">Reset defaults</button>
+              <button id="export" type="button">Export JSON</button>
+              <button id="import" type="button">Import JSON</button>
+              <button id="export-recovery" type="button">Download last run log</button>
+              <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-diagnostics" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-diagnostics" data-tab-panel="diagnostics">
+          <section class="about-intro">
+            <p class="eyebrow">Safari extension</p>
+            <h2>About Space Trimmer</h2>
+            <p>An unofficial Safari extension for reviewing and cleaning up ChatGPT files.</p>
+          </section>
+          <section class="card about-facts">
+            <dl class="diagnostic-grid">
+              <dt>Version</dt><dd>0.6.4</dd>
+              <dt>Access</dt><dd>Active tab only</dd>
+              <dt>Preferences</dt><dd>On this device</dd>
+              <dt>File removal</dt><dd>Recoverable Trash</dd>
+            </dl>
+          </section>
+          <section class="card diagnostics-card">
+            <h3>Diagnostics</h3>
+            <p id="runtime-diagnostic" class="notice neutral">Checking the extension…</p>
+            <p class="small">Use Space → All → Your items for cleanup across your files, or Documents for the manual 7-day preview. The classic Library view is also supported.</p>
+          </section>
+          <details class="option-disclosure recovery-disclosure">
+            <summary><span>Having trouble?</span></summary>
+            <ol class="recovery-list disclosure-content">
+              <li>Disable older trimmer versions in Safari Settings.</li>
+              <li>Reload your Space or Library tab.</li>
+              <li>Use the v0.6.4 build, then reopen this popup.</li>
+            </ol>
+          </details>
+        </section>
+      </div>
+    </form>
+
+    <footer class="statusbar">
+      <p id="status" role="status" aria-live="polite">Interface has not initialized yet.</p>
+    </footer>
+  </main>
+  <noscript><p class="noscript">JavaScript is disabled, so the extension cannot launch.</p></noscript>
+  <script src="popup-bootstrap.js"></script>
+  <script src="settings.js"></script>
+  <script src="space_policy.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

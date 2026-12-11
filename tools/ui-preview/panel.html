@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Trimmer · Sample cleanup</title><style>html,body{margin:0;background:transparent}html.preview-frame #local-chatgpt-space-retention-trimmer{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-height:none!important}html.preview-frame #local-chatgpt-space-retention-trimmer{--resize-handle-display:none}</style></head><body>
+<script src="/fixture.js?surface=panel"></script>
+<script>const globalThis=window.spaceTrimmerPreviewEnvironment;</script>
+<script src="/extension/space_policy.js"></script>
+<script src="/extension/space_sweep.js"></script>
+<script>
+// /panel.html?capped is a reproducible 150-file run limit on 1,198 eligible
+// synthetic records. The normal board keeps the unlimited default.
+const cappedPreview=new URL(window.location.href).searchParams.has('capped');
+const freshPreview=new URL(window.location.href).searchParams.has('defaults');
+document.documentElement.classList.toggle('preview-frame',window.parent!==window);
+globalThis.LocalChatGPTSpaceSweep.start(freshPreview ? {} : {keepCount:50,batchSize:25,pauseMs:1000,maxBatches:cappedPreview?6:0,minimumAgeDays:0});
+</script>
+</body></html>

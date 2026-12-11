@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>Welcome to Space Trimmer</title>
+  <link rel="stylesheet" href="../Style.css">
+  <script src="../Script.js" defer></script>
+</head>
+<body>
+  <main class="welcome">
+    <header class="brand" aria-label="Space Trimmer">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <rect width="40" height="40" rx="11" fill="#0f766e"/>
+        <rect x="10" y="11" width="20" height="4" rx="2" fill="#fff"/>
+        <rect x="10" y="18" width="15" height="4" rx="2" fill="#fff"/>
+        <rect x="10" y="25" width="10" height="4" rx="2" fill="#fff"/>
+      </svg>
+      <div><p class="wordmark">Space Trimmer</p><p class="version">Safari extension · 0.6.4</p></div>
+    </header>
+
+    <section class="intro" aria-labelledby="welcome-title">
+      <p class="eyebrow">ChatGPT Space cleanup</p>
+      <h1 id="welcome-title">Set up Space Trimmer</h1>
+      <p class="lede">Choose the ChatGPT files to keep. Review the older files before moving them to Trash.</p>
+    </section>
+
+    <div class="extension-state" role="status" aria-live="polite">
+      <span class="state-dot" aria-hidden="true"></span>
+      <p class="state-unknown">Enable Space Trimmer in Safari Settings → Extensions.</p>
+      <p class="state-on">Space Trimmer is enabled in Safari.</p>
+      <p class="state-off">Space Trimmer is disabled in Safari.</p>
+    </div>
+
+    <ol class="setup-steps" aria-label="Set up Space Trimmer">
+      <li><div><h2>Enable in Safari</h2><p>Open <span data-settings-label>Safari Settings</span> → Extensions and turn on Space Trimmer.</p></div></li>
+      <li><div><h2>Open ChatGPT Space</h2><p>In Safari, sign in to ChatGPT and go to Space → All → Your items.</p>
+        <div class="address-row"><code id="space-address" tabindex="0">chatgpt.com/space?tab=all</code><button class="copy-space-link" type="button" aria-label="Copy the ChatGPT Space link">Copy link</button></div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div></li>
+      <li><div><h2>Preview before cleanup</h2><p>Open Space Trimmer from Safari’s toolbar. Set your retention rules and review the exact files before confirming cleanup.</p></div></li>
+    </ol>
+    <p class="privacy-note">Files move to recoverable Trash. Space Trimmer never empties Trash or permanently deletes files.</p>
+  </main>
+
+  <footer class="setup-action">
+    <button class="open-preferences primary" type="button">Open Safari Settings…</button>
+    <p>The welcome window closes when Safari settings opens.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+# Space Trimmer for Safari
+
+Space Trimmer is a free Safari extension for clearing older files from ChatGPT Space. Choose how much recent work to keep, review exactly which files will move to Trash, then run the cleanup in batches.
+
+![Space Trimmer popup and cleanup preview with synthetic files](docs/images/space-trimmer-preview.jpg)
+
+[Install](INSTALL.md) · [Settings](CONFIGURATION.md) · [Release notes](RELEASE_NOTES.md) · [Testing](TESTING.md) · [Guide for AI agents](docs/AGENT_GUIDE.md)
+
+## Install on your Mac
+
+Use the `extension/` folder from a source checkout or download the Safari ZIP from [GitHub Releases](https://github.com/Foenkelito/Space-Trimmer/releases) when available. Enable web developer features in Safari, then choose **Settings → Developer → Add Temporary Extension…**. Safari removes a temporary extension when it quits or after 24 hours. [Installation and Xcode build instructions](INSTALL.md)
+
+## Run a cleanup
+
+1. Open [ChatGPT Space](https://chatgpt.com/space?tab=all) and go to **All → Your items**. In the Safari popup, choose **Keep latest files**, then **Open cleanup panel**.
+2. Set the keep count and age protection. Open **Run limits** to change the batch settings, then choose **Preview cleanup**.
+3. Review the exact files under **This run**. Use **Preserve this exact file** to exclude one. Search only changes the display. **Edit limit** changes the cap and requires a new preview.
+4. Check the authorization box, enter the displayed phrase, such as `KEEP 50`, and choose **Start cleanup**. Keep the ChatGPT tab open and active. **Stop** blocks new Trash requests and lets a request already sent finish.
+5. Check **Current report** or **Saved run log** for the outcome. Build and review a new preview before continuing after a stop or reload.
+
+Drag the panel’s left edge or lower-left corner to widen it. Drag the bottom edge to make it taller.
+
+### Defaults
+
+| Setting | Default |
+| --- | ---: |
+| Keep latest | 50 files |
+| Extra age protection | 7 days |
+| Files per batch | 5 |
+| Maximum batches | 1 |
+| Pause (seconds) | 1 |
+
+Fresh settings allow up to five files per run. Existing preferences may differ. Space Trimmer keeps a file if it is among the newest N by last recorded activity **or** that activity falls within the age window. [Configuration reference](CONFIGURATION.md)
+
+## Scope and limitations
+
+Automatic cleanup covers visible files you own in **Space → All → Your items**, including files in folders. It excludes shared files, connected-service files, hidden items, Pages, and sites. The extension relies on undocumented ChatGPT web interfaces that can change. The older Library interface and the separate seven-day Documents mode have their own instructions. [Other workflows](docs/LEGACY_LIBRARY.md) · [Tested behavior](TESTING.md)
+
+Files move to Trash. Space Trimmer never empties Trash. Recovery depends on ChatGPT and your workspace policy. Removing a file can remove its project links, and restoring it may require adding it back to the project. [OpenAI’s recovery guidance](https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt)
+
+Preferences and run logs stay in local extension storage. The extension uses your current ChatGPT session and sends no analytics. Review logs and plan exports before sharing them because they can contain file names and IDs. [Security and permissions](SECURITY.md)
+
+## License and support
+
+I built Space Trimmer to make it easier to review a backlog of ChatGPT files before clearing it out. It’s an independent project with no affiliation with OpenAI or Apple, and it’s free under the [MIT License](LICENSE).
+
+There’s no guaranteed technical support. For bugs and security concerns, see [how to report a problem](SECURITY.md#reporting-a-problem).
+
+If you’d like to support my work, you can [buy me a coffee on Ko-fi](https://ko-fi.com/foenkelito).
+
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
