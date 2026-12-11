@@ -11,7 +11,7 @@ ecae3f3c706400a2bbb2ba610e8288116170f6f24c99f1ceaa28b0a1b934c987  ./CONTRIBUTING
 20d2103adb846b62012e1706479dab4b018dd9e7f146d9d6aa459378e2535761  ./INSTALL.md
 6c7dea9049c23aab9d6f54db269cca76b3a8c7008f04d16cb7ae00ecda2cfb98  ./LICENSE
 eccc09cd5524460592dda43373cff8f95e50df7a436fd9ba09194a10691c0862  ./PUBLISHING.md
-98e042b326f52e75d53490cfe234b31edaf753c6af480a9084ed588b092c5d4c  ./README.md
+1b64d5a9ab734e24a9382ab6bdd598559566bd1dc715d105188917b941fd0031  ./README.md
 311e92b26f9935875ca5ab4688b6de9dbf104a63ad613dec02e09c00ecda1e58  ./RELEASE_NOTES.md
 6f325b34a50198c3f23ccf79f481a61e972e1d378f9cad2c1850aa52085b97ec  ./SECURITY.md
 d6c29a48a2e63731f9e49e19f880829d0d1272f4683aae79d2f859f133366f3b  ./TESTING.md
@@ -47,7 +47,7 @@ b859ff7ad5f93feb78e7bd78a0178da21a694be6148795e1aed53e10d60cf33e  ./packaging/ma
 a2a145c9a680191c465f444d072da7801443b353b36338b11fbdbb6011ab6033  ./packaging/macos/Resources/Style.css
 31336ebe9dfdbdbfb9d30fe30c71c26ad935b353ca6c64ce60eefefa8c55a886  ./packaging/macos/icon-1024.png
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./site/.nojekyll
-b8d1cb14f043c67f773cea8b074ee4cbea8be00cc25ec0a3c385f14d18ca5c54  ./site/README.md
+e776660eb1422722f52b195333a6ca4553bccd4afa8156aeef31e8cc69a201c9  ./site/README.md
 1498218d9d3e07c7eebda73e66e3ce082b661ff1a7b9aea8489665acecd68e6f  ./site/assets/mark.svg
 2815b21e859d445362051635115eec8337afdc0c89c8c3ca26cc2fb02c06c66b  ./site/assets/space-trimmer-preview.jpg
 216d93b99f9d2cafac31a2e9cbf75a7e0cba9ce3ccac4b6662b04f72e393d187  ./site/assets/space-trimmer-preview.webp
@@ -55,7 +55,7 @@ f852bfe76adf1c36288b204e82141e8463f7fae173a36b4300d7114579956cf4  ./site/guides/
 06689faa9d361d10c734fe630833d2bfeafa205f29f938e7830c7d896d69c61e  ./site/guides/delete-old-chatgpt-files/index.html
 b7a5c542c50ae5302e136b2901456a207ffe83960906f9fd2c77fe9bf1107b72  ./site/guides/for-ai-agents/index.html
 bc620a2faae03ee89ac9d6a7589bb197c312fc844f59e8ef7592378dbb9a40d6  ./site/guides/free-chatgpt-storage/index.html
-0b6c4d744a6c7f29ea251f0cf191bff35dd9c3e0d8d30b9d23420b26d741bbe8  ./site/index.html
+609dc8a1a826e89660ce9f62978341c6164bc8eebf729e1b53de38578cb40e40  ./site/index.html
 8f09b4e82bc7a68959fbaa82ad75be6de256d2e93fd80c2d8be4cadd8ff51a7f  ./site/sitemap.xml
 56328d453337c09f1e130fcddeac856222a91c9d83d25016ddb084e8f728b92a  ./site/styles.css
 1fd87ebf83da350431064b5da6dff24be1788a8c6cafcdda955f62fca015e179  ./tests/chatgpt_library_dom_fixture.html

@@ -4,11 +4,13 @@ Space Trimmer is a free Safari extension for clearing older files from ChatGPT S
 
 ![Space Trimmer popup and cleanup preview with synthetic files](docs/images/space-trimmer-preview.jpg)
 
+[Website](https://foenkelito.github.io/Space-Trimmer/) · [Download for Safari](https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip)
+
 [Install](INSTALL.md) · [Settings](CONFIGURATION.md) · [Release notes](RELEASE_NOTES.md) · [Testing](TESTING.md) · [Guide for AI agents](docs/AGENT_GUIDE.md)
 
 ## Install on your Mac
 
-Use the `extension/` folder from a source checkout or download the Safari ZIP from [GitHub Releases](https://github.com/Foenkelito/Space-Trimmer/releases) when available. Enable web developer features in Safari, then choose **Settings → Developer → Add Temporary Extension…**. Safari removes a temporary extension when it quits or after 24 hours. [Installation and Xcode build instructions](INSTALL.md)
+The v0.6.4 public beta is available as an [extension-only Safari ZIP](https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip). You can also use the `extension/` folder from a trusted source checkout. Enable web developer features in Safari, then choose **Settings → Developer → Add Temporary Extension…**. Safari removes a temporary extension when it quits or after 24 hours. [Installation and Xcode build instructions](INSTALL.md)
 
 ## Run a cleanup
 

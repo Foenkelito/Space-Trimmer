@@ -1,7 +1,7 @@
 # Space Trimmer website
 
 Static website for Space Trimmer, with an overview and four file-cleanup guides.
-The planned address is https://foenkelito.github.io/Space-Trimmer/. Images and
+The website address is https://foenkelito.github.io/Space-Trimmer/. Images and
 styles are served locally. The pages need no build step or executable JavaScript.
 The Ko-fi link opens an external page; contributions are optional.
 
@@ -16,25 +16,23 @@ python3 -m http.server 8768 --bind 127.0.0.1 --directory site
 Open http://127.0.0.1:8768/. Internal links also work under `/Space-Trimmer/` when
 the web server maps that prefix to `site/`.
 
-## Safari ZIP availability
+## Safari public beta
 
-The repository is private and no public Safari ZIP is available yet. Keep the
-unavailable notice and the GitHub Releases link until the owner approves
-publication and the actual release asset has been checked.
+The website’s **Download for Safari** buttons target the v0.6.4 extension-only
+asset:
 
-After approval:
+```text
+https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip
+```
 
-1. Publish the extension-only package as `Space-Trimmer-0.6.4-Safari.zip`.
-2. Download the published asset without signing in. Compare its SHA-256 with both
-   the recorded SHA-256 of the verified local package and the published release
-   checksum. Confirm that `manifest.json` is at the ZIP root.
-3. Check Safari installation against that exact package.
-4. Copy the asset's actual download URL into the install button. Only then remove
-   the unavailable notice.
+This publication copy is used only after the published asset has been downloaded
+without signing in and its SHA-256 matches both the verified local package and
+the published checksum. Confirm that `manifest.json` is at the ZIP root and keep
+the installation check tied to that exact package.
 
 GitHub's generated **Source code (zip)** is the full source archive, not the
-Safari install package. Until a verified package is available, a trusted local
-checkout can supply the `extension/` folder.
+Safari install package. A trusted source checkout can also supply `extension/`.
+A new release needs its own asset verification before these buttons are changed.
 
 ## Publish the website after approval
 
@@ -70,8 +68,8 @@ a published release tag can provide version-specific links later.
 After deployment, open the homepage, each guide, the sitemap and image URLs
 without signing in. Check that the navigation stays under `/Space-Trimmer/`, the
 page titles and canonical URLs match, and no private source or reports
-are reachable through the website artifact. Release publication and a verified
-Safari ZIP remain separate checks.
+are reachable through the website artifact. A verified Safari ZIP does not establish that the Pages deployment succeeded;
+check the live website separately.
 
 ## Google Search Console after publication
 
