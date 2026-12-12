@@ -2,6 +2,7 @@
 """Check the static Pages site at its public project URL prefix."""
 
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -22,8 +23,10 @@ class Page(HTMLParser):
         self.ids = set()
         self.title = ''
         self.canonical = None
+        self.describedby = []
         self.json_ld = []
         self.h1_count = 0
+        self.published_versions = []
         self.text_target = None
         self.feed(path.read_text(encoding='utf-8'))
         self.close()
@@ -37,6 +40,8 @@ class Page(HTMLParser):
             self.h1_count += 1
         if tag == 'title':
             self.text_target = 'title'
+        if tag == 'span' and 'version-pill' in attrs.get('class', '').split():
+            self.text_target = 'published_version'
         if tag == 'script':
             assert attrs.get('type') == 'application/ld+json' and 'src' not in attrs
             self.text_target = 'json_ld'
@@ -48,6 +53,8 @@ class Page(HTMLParser):
         if tag == 'link' and attrs.get('rel') == 'canonical':
             assert self.canonical is None
             self.canonical = attrs['href']
+        if tag == 'link' and 'describedby' in attrs.get('rel', '').split():
+            self.describedby.append((attrs['href'], attrs.get('type')))
         if tag in ('a', 'link') and 'href' in attrs:
             self.references.append((attrs['href'], tag == 'a'))
         if tag == 'img':
@@ -59,12 +66,16 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ('title', 'script'):
             self.text_target = None
+        if tag == 'span' and self.text_target == 'published_version':
+            self.text_target = None
 
     def handle_data(self, data):
         if self.text_target == 'title':
             self.title += data
         if self.text_target == 'json_ld':
             self.json_ld.append(json.loads(data))
+        if self.text_target == 'published_version' and data.strip():
+            self.published_versions.append(data.strip())
 
 
 pages = {}
@@ -77,6 +88,10 @@ titles = set()
 descriptions = set()
 for url, page in pages.items():
     assert page.canonical == page.metadata['og:url'] == url
+    assert len(page.describedby) == 1, url
+    discovery_href, discovery_type = page.describedby[0]
+    assert urljoin(url, discovery_href) == urljoin(BASE, 'llms.txt'), url
+    assert discovery_type == 'text/plain', url
     assert page.h1_count == 1, url
     assert page.title.strip() and page.title not in titles, url
     titles.add(page.title)
@@ -116,9 +131,15 @@ assert {'scope', 'retention', 'safari', 'panel-controls', 'downloads'} <= agent.
 app, = home.json_ld
 assert app['@context'] == 'https://schema.org' and app['@type'] == 'SoftwareApplication'
 assert app['url'] == BASE and app['name'] == 'Space Trimmer'
-assert app['softwareVersion'] == json.loads((ROOT / 'extension/manifest.json').read_text())['version']
+# The published website can describe an earlier release than this candidate checkout.
+published_label, = home.published_versions
+published_version = re.fullmatch(r'(\d+\.\d+\.\d+) public beta', published_label)
+assert published_version, published_label
+published_version = published_version.group(1)
+assert app['softwareVersion'] == published_version
+assert f'https://github.com/Foenkelito/Space-Trimmer/releases/download/v{published_version}/Space-Trimmer-{published_version}-Safari.zip' in home_links
 assert app['operatingSystem'] == 'macOS' and 'Safari' in app['softwareRequirements']
 assert app['author']['name'] == 'Foenkelito' and app['license'].endswith('/blob/main/LICENSE')
 assert app['offers']['price'] == 0
 assert not {'review', 'aggregateRating', 'interactionStatistic'} & app.keys()
-print('PASS: Pages sitemap, canonical URLs, search metadata, free app schema and internal links')
+print('PASS: Pages sitemap, canonical URLs, search metadata, llms.txt discovery, free app schema and internal links')

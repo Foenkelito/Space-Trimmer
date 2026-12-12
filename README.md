@@ -2,6 +2,8 @@
 
 Space Trimmer is a free Safari extension for clearing older files from ChatGPT Space. Choose how much recent work to keep, review exactly which files will move to Trash, then run the cleanup in batches.
 
+This checkout contains the unpublished 0.6.5 candidate. The website and download links below refer to the published 0.6.4 release.
+
 ![Space Trimmer popup and cleanup preview with synthetic files](docs/images/space-trimmer-preview.jpg)
 
 [Website](https://foenkelito.github.io/Space-Trimmer/) · [Download for Safari](https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip)
@@ -33,6 +35,14 @@ Drag the panel’s left edge or lower-left corner to widen it. Drag the bottom e
 | Pause (seconds) | 1 |
 
 Fresh settings allow up to five files per run. Existing preferences may differ. Space Trimmer keeps a file if it is among the newest N by last recorded activity **or** that activity falls within the age window. [Configuration reference](CONFIGURATION.md)
+
+## Unreleased 0.6.5 candidate
+
+- **⌘⇧Y** opens the cleanup panel with safe defaults; preview and confirmation still happen in the panel.
+- Confirmed Trash failures stay in an account-specific local list. **Include previously failed files** brings them into a fresh review while keeping the usual retention rules.
+- **Move failed files to the Space folder** can file this run's confirmed-active failures in a private native folder. Accepted moves remain separate from verified folder moves and Trash successes. Read-only destination checks can continue for up to 30 minutes without resending moves.
+
+The revised verifier has offline regression coverage. Installed validation of this exact revision is pending; earlier candidate observations do not establish it. Public downloads remain on 0.6.4. [Candidate settings](CONFIGURATION.md) · [Test scope](TESTING.md)
 
 ## Scope and limitations
 

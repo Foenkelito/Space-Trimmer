@@ -1,0 +1,31 @@
+# Space Trimmer
+
+> A free, independent Safari extension for reviewing older ChatGPT Space files and moving an authorized shortlist to recoverable Trash while keeping recent work.
+
+Base URL: https://foenkelito.github.io/Space-Trimmer/
+
+### Project information
+
+Space Trimmer is MIT-licensed software for Safari on macOS, independent of OpenAI and Apple. It uses the user's current signed-in ChatGPT tab.
+
+The current public download and the website's main workflow describe 0.6.4. The source checkout also contains an unreleased 0.6.5 candidate with a keyboard shortcut, local previous-failure list and optional private failure folder. Check the installed version before using candidate controls. The revised folder verifier has offline coverage; installed validation of that exact revision is pending. Earlier candidate checks do not establish the latest revision's behavior.
+
+Files are ranked by last recorded activity. A preview, an exact-file review and the panel's confirmation controls come before cleanup. Opening the panel moves nothing. Space Trimmer never empties Trash; ChatGPT and workspace policy control recovery. Reports can contain private filenames and IDs.
+
+Voluntary support for independent development is available through [Ko-fi](https://ko-fi.com/foenkelito). Contributions are optional and are not required to use Space Trimmer or its documentation.
+
+## Documentation
+
+- [Product overview](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/README.md): Installation, cleanup workflow, defaults and limitations.
+- [Safari installation](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/INSTALL.md): Temporary ZIP or folder installation, Xcode builds, updates and removal.
+- [Guide for AI agents](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/docs/AGENT_GUIDE.md): User-authorized settings, plan review, confirmation and outcome reporting.
+- [Configuration](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/CONFIGURATION.md): Setting ranges, last recorded activity, age protection and run limits.
+- [Security and permissions](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/SECURITY.md): Scope, authority boundaries, requests, credentials and private reports.
+- [Recorded tests and limits](https://raw.githubusercontent.com/Foenkelito/Space-Trimmer/main/TESTING.md): What was tested and what those checks establish.
+
+## Website guides
+
+- [Bulk delete ChatGPT files](guides/bulk-delete-chatgpt-files/): ChatGPT's own controls and reviewed Space Trimmer batches.
+- [Free up ChatGPT storage](guides/free-chatgpt-storage/): Saved-file storage, upload-rate limits and Trash.
+- [Delete old files while keeping recent work](guides/delete-old-chatgpt-files/): Last recorded activity and extra age protection.
+- [Use Space Trimmer with an AI agent](guides/for-ai-agents/): The published 0.6.4 Safari workflow and a separate note on the unreleased candidate.

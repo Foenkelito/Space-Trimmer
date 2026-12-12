@@ -174,17 +174,34 @@
     return settings.maxBatches ? targets.slice(0,settings.batchSize*settings.maxBatches) : targets;
   }
 
-  function planRetention({records,witness,settings={},nowMs=Date.now()}) {
+  function planRetention({records,witness,settings={},nowMs=Date.now(),deferredFiles=[],includeDeferred=false}) {
     const inventory = validateInventory(records,witness), configuration = normalizeSettings(settings);
     timestamp(nowMs,'nowMs');
+    if (typeof includeDeferred!=='boolean') throw new Error('includeDeferred must be a Boolean.');
+    if (!Array.isArray(deferredFiles) || deferredFiles.length>1000000) throw new Error('Deferred files must be an array of at most 1000000 entries.');
+    const inventoryIds=new Set(inventory.records.map(record=>record.id)),deferredById=new Map();
+    for (const entry of deferredFiles) {
+      object(entry,'Deferred file');
+      if (Object.keys(entry).some(key=>!['id','unresolved'].includes(key))) throw new Error('Deferred files contain an unsupported field.');
+      if (entry.unresolved!==undefined && typeof entry.unresolved!=='boolean') throw new Error('Deferred unresolved state must be a Boolean.');
+      const id=fileId(entry.id);
+      if (deferredById.has(id) || !inventoryIds.has(id)) throw new Error('Deferred files must have unique exact identities in the active inventory.');
+      deferredById.set(id,{id,unresolved:entry.unresolved===true});
+    }
     const ordered = [...inventory.records].sort(compareNewest);
     const protectedRecords = ordered.slice(0,configuration.keepCount), protectedSet = new Set(protectedRecords.map(record=>record.id));
     const cutoffAtMs = configuration.minimumAgeDays > 0 ? nowMs-configuration.minimumAgeDays*86400000 : null;
     const ageProtected = ordered.filter(record=>!protectedSet.has(record.id) && cutoffAtMs !== null && record.latestActivityMs >= cutoffAtMs);
-    const targets = ordered.filter(record=>!protectedSet.has(record.id) && (cutoffAtMs === null || record.latestActivityMs < cutoffAtMs)).sort(compareOldest);
+    const deferredRecords=ordered.filter(record=>{
+      const entry=deferredById.get(record.id);
+      return entry && (entry.unresolved || !includeDeferred);
+    });
+    const deferredIds=deferredRecords.map(record=>record.id),withheld=new Set(deferredIds);
+    const targets = ordered.filter(record=>!protectedSet.has(record.id) && !withheld.has(record.id) && (cutoffAtMs === null || record.latestActivityMs < cutoffAtMs)).sort(compareOldest);
     const plan = {schema:SCHEMA,version:VERSION,createdAtMs:nowMs,settings:configuration,coverage:inventory.coverage,
       inventoryRecords:inventory.records,inventoryCount:ordered.length,protectedIds:protectedRecords.map(record=>record.id),protectedRecords,
-      ageProtectedIds:ageProtected.map(record=>record.id),eligibleTargets:targets,eligibleTargetIds:targets.map(record=>record.id),cutoffAtMs};
+      ageProtectedIds:ageProtected.map(record=>record.id),eligibleTargets:targets,eligibleTargetIds:targets.map(record=>record.id),cutoffAtMs,
+      deferredFiles:[...deferredById.values()],deferredIds,deferredRecords,includeDeferred};
     return withTargets(plan,[],targets);
   }
 
@@ -205,29 +222,33 @@
     return withTargets(plan,excludedRecords,targets);
   }
 
-  function reviewRecord(plan, record, newest, excluded, authorized) {
+  function reviewRecord(plan, record, newest, excluded, authorized, deferred, deferredById) {
     const reasons=[];
     if (newest.has(record.id)) reasons.push('NEWEST_N');
     if (plan.cutoffAtMs!==null && record.latestActivityMs>=plan.cutoffAtMs) reasons.push('AGE_WINDOW');
     if (excluded.has(record.id)) reasons.push('USER_EXCLUDED');
+    if (deferred.has(record.id)) reasons.push('DEFERRED_FAILURE');
     const runOrder=authorized.get(record.id) ?? null;
     return {...record,role:excluded.has(record.id)?'excluded':reasons.length?'protected':'candidate',
-      reasons:reasons.length?reasons:['ELIGIBLE_OLDER'],runOrder};
+      reasons:reasons.length?reasons:['ELIGIBLE_OLDER'],runOrder,
+      previouslyFailed:deferredById.has(record.id),retryUnresolved:deferredById.get(record.id)?.unresolved ?? false};
   }
 
   function reviewPlan(plan,{query='',role='all',page=1,pageSize=25}={}) {
     object(plan,'Frozen retention plan');
     if (plan.schema!==SCHEMA || !Object.isFrozen(plan)) throw new Error('An immutable plan is required for review.');
-    if (typeof query!=='string' || query.length>1024 || !['all','run','other','candidate','protected','excluded'].includes(role)) throw new Error('Invalid local review filter.');
+    if (typeof query!=='string' || query.length>1024 || !['all','run','other','candidate','protected','excluded','deferred'].includes(role)) throw new Error('Invalid local review filter.');
     integer(page,1,1000000,'Review page');integer(pageSize,1,100,'Review page size');
     const newest=new Set(plan.protectedIds),excluded=new Set(plan.excludedIds),needle=query.trim().toLowerCase();
     const authorized=new Map(plan.runTargetIds.map((id,index)=>[id,index+1]));
+    const deferred=new Set(plan.deferredIds || []),deferredById=new Map((plan.deferredFiles || []).map(entry=>[entry.id,entry]));
     const counts={candidate:plan.targets.length,run:plan.runTargets.length,other:plan.targets.length-plan.runTargets.length,
-      protected:plan.protectedIds.length+plan.ageProtectedIds.length,excluded:plan.excludedIds.length};
+      protected:new Set([...plan.protectedIds,...plan.ageProtectedIds,...deferred]).size,excluded:plan.excludedIds.length,deferred:deferredById.size};
     const source=role==='run'?plan.runTargets:['other','candidate'].includes(role)?plan.targets:plan.inventoryRecords;
     const matches=[];
     for (const record of source) {
-      const row=reviewRecord(plan,record,newest,excluded,authorized);
+      const row=reviewRecord(plan,record,newest,excluded,authorized,deferred,deferredById);
+      if (role==='deferred' && !deferredById.has(record.id)) continue;
       if (role==='other' && row.runOrder!==null) continue;
       if (['protected','excluded'].includes(role) && row.role!==role) continue;
       if (!needle || record.id.toLowerCase().includes(needle) || record.name.toLowerCase().includes(needle)) matches.push(row);
@@ -243,11 +264,13 @@
     // Full filenames and metadata are an explicit local download, outside the run journal.
     const newest=new Set(plan.protectedIds),excluded=new Set(plan.excludedIds);
     const authorized=new Map(plan.runTargetIds.map((id,index)=>[id,index+1]));
-    const records=plan.inventoryRecords.map(record=>reviewRecord(plan,record,newest,excluded,authorized));
+    const deferred=new Set(plan.deferredIds || []),deferredById=new Map((plan.deferredFiles || []).map(entry=>[entry.id,entry]));
+    const records=plan.inventoryRecords.map(record=>reviewRecord(plan,record,newest,excluded,authorized,deferred,deferredById));
     return immutable({schema:'space-retention-review/v1',createdAt:new Date(plan.createdAtMs).toISOString(),
       settings:plan.settings,scopeKey:plan.coverage.scopeKey,cutoffAtMs:plan.cutoffAtMs,
       inventoryCount:plan.inventoryCount,eligibleTargetIds:plan.eligibleTargetIds,targetIds:plan.targetIds,runTargetIds:plan.runTargetIds,
       protectedIds:plan.protectedIds,ageProtectedIds:plan.ageProtectedIds,excludedIds:plan.excludedIds,
+      deferredFiles:plan.deferredFiles || [],deferredIds:plan.deferredIds || [],includeDeferred:plan.includeDeferred ?? false,
       records,resumeAuthority:false,permanentDeletion:false});
   }
 
@@ -262,7 +285,7 @@
     const targets = new Set(plan.targetIds), completedSet = new Set(completed), deferredSet = new Set(deferred);
     if ([...completed,...deferred].some(id=>!targets.has(id)) || completed.some(id=>deferredSet.has(id))) throw new Error('Completed/deferred identities must be disjoint exact planned targets.');
     const top = [...current.records].sort(compareNewest).slice(0,plan.settings.keepCount).map(record=>record.id);
-    const frozenProtection = new Set([...plan.protectedIds,...plan.ageProtectedIds,...(plan.excludedIds || []),...latchedProtection]);
+    const frozenProtection = new Set([...plan.protectedIds,...plan.ageProtectedIds,...(plan.excludedIds || []),...(plan.deferredIds || []),...latchedProtection]);
     const protectedSet = new Set([...frozenProtection,...top]);
     const arrivals = current.records.filter(record=>!original.has(record.id)).map(record=>record.id);
     arrivals.forEach(id=>protectedSet.add(id));
@@ -284,6 +307,7 @@
     completedStillPresent.forEach(id=>exceptions.push({id,reason:'COMPLETED_ID_STILL_PRESENT'}));
     deferred.forEach(id=>exceptions.push({id,reason:'DEFERRED'}));
     (plan.excludedIds || []).forEach(id=>exceptions.push({id,reason:'USER_EXCLUDED'}));
+    (plan.deferredIds || []).forEach(id=>exceptions.push({id,reason:'DEFERRED_FAILURE'}));
     const remaining = plan.targets.filter(record=>currentById.has(record.id) && !completedSet.has(record.id) && !deferredSet.has(record.id) && !protectedSet.has(record.id));
     const remainingSet = new Set(remaining.map(record=>record.id));
     const invalidBatchIds = batch.filter(id=>!remainingSet.has(id));
@@ -393,7 +417,7 @@
     const valid = errors.length===0;
     return immutable({kind:'TARGETED_RETENTION_ASSESSMENT',globalInventoryVerified:false,valid,canSubmit:valid && safeBatchIds.length>0,
       requestedIds:requested,observedIds:observed,missingIds:missing,requestedBatchIds:context.batch,safeBatchIds,rejectedBatchIds,
-      protectedIds:[...new Set([...protection.keys(),...plan.ageProtectedIds])],protectedRecords:[...protection.values()],
+      protectedIds:[...new Set([...protection.keys(),...plan.ageProtectedIds,...(plan.deferredIds || [])])],protectedRecords:[...protection.values()],
       requiredProtectedIds:[...context.protection.keys()],newlyProtectedIds:newlyProtectedRecords.map(record=>record.id),newlyProtectedRecords,
       changed,changedIds:changed.map(record=>record.id),missingProtectedIds,missingCandidateIds,activityRegressions,requiresReconciliation:!valid,errors,records:normalized});
   }

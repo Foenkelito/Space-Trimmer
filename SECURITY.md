@@ -19,6 +19,13 @@ Only `extension/space_api.js` makes direct file-service requests, on the current
 | GET | `/api/auth/session` | Bind the operation to the signed-in user and account. |
 | POST | `/backend-api/files/library` | Read active or Trash inventory and refresh exact IDs. |
 | POST | `/backend-api/files/library/files/delete-batch` | Request recoverable Trash moves for at most 25 exact files. |
+| GET | `/backend-api/files/library/nodes` | Find the optional failure folder and verify accepted file IDs within that exact destination. |
+| POST | `/backend-api/files/library/sharing-badges` | Read sharing status for the exact failure folder if the listing omits it. |
+| GET | `/backend-api/files/library/directories/{directory_id}/{sharing-state,shares,effective-access}` | Verify owner-only access when the exact folder's badge omits status, and before each accepted-Move destination scan. |
+| GET | `/backend-api/files/library/directories/path` | Verify its native root and directory hierarchy. |
+| POST | `/backend-api/files/library/directories` | Create the optional private failure folder when needed. |
+| PATCH | `/backend-api/files/library/files/{library_file_id}/move` | File an exact confirmed-active failure in the verified destination. |
+| GET | `/backend-api/files/library/files/{library_file_id}` and its exact `/node` fallback | Check the file and destination after a confirmed Move receipt. The fallback runs only after a detail 404. |
 
 Requests reject redirects and disable caching. Authentication stays in the client’s private memory; it is not logged, stored, exported or sent through page messaging. Account changes stop the client. Errors omit request headers and untrusted service details.
 
@@ -26,9 +33,15 @@ Inventory and targeted reads request non-hidden results. Dot-prefixed names and 
 
 ### Stop, failures and verification
 
-**Stop** prevents another Trash request and lets an already-issued request settle. Exact receipts distinguish successes, failures, unknown outcomes and files not attempted. An uncertain mutation is never automatically resent.
+**Stop** prevents another mutation request and lets an already-issued request settle. Exact receipts distinguish successes, failures, unknown outcomes and files not attempted. An uncertain mutation is never automatically resent.
 
 A service-reported failure stays pending while the runner checks the failed identities and protected files. It can repeat missing-ID or transient-error reads up to four times within 30 seconds. Only confirmed active failures become known skips. Unresolved IDs, invalid coverage, changed scope, unsupported metadata or inconsistent protection stop the run.
+
+Confirmed failures are stored by exact file ID in an account-specific local list. The local partition key is a digest of the authenticated account and user IDs. The list stores no names or credentials. Start rejects a list that changed since preview. A retry requires opting in, reviewing the exact shortlist and confirming a fresh run. The same retention rules and request limits apply. Trimmer saves a hold before sending a retried ID to Trash so that an interrupted or uncertain attempt cannot re-enter a later shortlist.
+
+**Move failed files to the Space folder** is a separate option authorized with that preview. After a normal or capped Trash run settles, it can create **Space Trimmer — Failed Trash Moves** as a private native root folder and file confirmed-active failures from that exact run. The preview checks for a usable destination without creating or changing any folder. The runner verifies the destination again before filing. The checks require an exact identity, private sharing status, and an owned folder at the root. If the listing omits ownership or parent metadata, Trimmer checks the exact directory path. If the sharing badge also omits its status, Trimmer requires restricted link access, no direct shares, and complete effective access limited to the signed-in owner. An inventory read checks each target before the move. After a successful Move receipt, exact native file metadata or a matching row in the verified destination must confirm both file identities, active owned state, name, size and directory. Uncertain Trash outcomes cannot enter this fallback. Uncertain folder outcomes are reported separately and are not automatically resent. Folder movement does not count as deletion or clear the local retry list.
+
+Current-run confirmation permits continuing with reviewed failures while accepted Move receipts await verification. Batched verification is read-only and accepts only original records still bound to accepted Moves and the exact destination in the current client. Each scan refreshes account authentication and proves owner-only sharing before listing non-hidden files in that folder. It returns confirmed IDs without inventing activity timestamps. A scan accepts at most 10,000 pending records and reads at most 100 pages or 10,000 nodes, within two minutes. The runner shares a 30-minute verification deadline across repeated scans. Missing rows remain pending; duplicate, partial, conflicting or invalid evidence stops verification without clearing accepted IDs. Progress is journaled as it is confirmed. Stop, reload or Safari shutdown never turns the saved IDs into replay authority.
 
 HTTP 429 stops previews, rechecks and submissions. A usable `Retry-After` deadline is saved locally and gates later previews and runs. Without a usable deadline, the operation still stops; there is no timed automatic resume. If storage fails, an in-memory deadline can survive reopening the panel but may be lost after a reload or in another tab.
 
@@ -36,7 +49,9 @@ The pending journal is written and verified before submission. Ambiguous records
 
 ## Permissions and private reports
 
-The manifest requests only `activeTab`, `scripting` and `storage`. There is no background worker or persistent host access. Local storage holds preferences, cooldowns and run/recovery journals, never session tokens, typed confirmation text or reusable cleanup authorization.
+The manifest requests only `activeTab`, `scripting` and `storage`, with no persistent host access. A small background service worker handles the explicit **⌘⇧Y** command: it checks the active tab’s exact supported Space route and opens the panel with safe defaults. It does not preview, call the file service, run cleanup, or resume a saved operation. The toolbar popup remains available for saved preferences. Cleanup still requires a fresh in-page preview and confirmation.
+
+Local storage holds preferences, cooldowns, run/recovery journals, deferred failure IDs and optional failure-folder references. It holds no session tokens, typed confirmation text or reusable cleanup authorization.
 
 Automatic Space reports contain exact IDs and outcomes. Frozen-plan exports also contain names and activity metadata; manual Documents reports can contain filename and date metadata. Historical Library reports default to redacted output. Check every export and screenshot before sharing it.
 

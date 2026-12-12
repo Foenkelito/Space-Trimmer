@@ -2,9 +2,9 @@
 
 ## Automatic Space cleanup
 
-The popup opens the cleanup panel on **Space → All → Your items**. The panel loads a full inventory for **Preview cleanup** and waits for **Start cleanup**. Preferences in `spaceSweepSettings.v1` apply to future panels. Edits in an open panel affect that panel. Neither grants authority to move files.
+The popup opens the cleanup panel on **Space → All → Your items**. The **⌘⇧Y** command opens the same panel directly with safe defaults. It accepts only the command’s supported tab and does not fall back to another active tab. Opening either way does not build a preview or move files. The panel loads a full inventory for **Preview cleanup** and waits for **Start cleanup**. Preferences in `spaceSweepSettings.v1` apply to panels opened from the popup; the shortcut does not reuse them. Edits in an open panel affect that panel. Neither preferences nor panel edits grant authority to move files.
 
-`space_api.js` permits three operations on `https://chatgpt.com`: reading the current session with GET `/api/auth/session`, reading the inventory with POST `/backend-api/files/library`, and moving selected files to Trash with POST `/backend-api/files/library/files/delete-batch`. It keeps session authorization and account identity in a private client closure and clears them on disposal. The client disallows redirects and caching and strips authentication data from returned records and errors.
+`space_api.js` restricts requests to the same-origin session, inventory, recoverable Trash and optional native failure-folder operations listed in [SECURITY.md](../SECURITY.md#requests-and-credentials). It keeps session authorization and account identity in a private client closure and clears them on disposal. The client disallows redirects and caching and strips authentication data from returned records and errors.
 
 Inventory follows all cursor pages and records the cursor chain along with the exact native file IDs observed. It covers supported visible files the account owns, including files in folders and across supported file types. Hidden items, external or shared records, Pages, sites, and saved entities are outside the scope. Unsupported owned-file metadata stops automatic cleanup. A targeted `allowlist_ids` read verifies only the IDs requested.
 
@@ -15,6 +15,14 @@ Inventory follows all cursor pages and records the cursor chain along with the e
 ## Failures and verification
 
 For a native failure result, the runner records the IDs as pending and rereads the failed and protected sets. Missing candidates and transient read failures allow three more checks after delays of 1, 3, and 7 seconds, within a 30-second deadline. If a valid read confirms a file is still active, the runner skips it for the rest of the plan. Unresolved results stay pending. Invalid scope, missing protection evidence, and run-log write failures stop the run.
+
+Confirmed failures enter an account-specific local list and stay outside future plans unless the user selects **Include previously failed files** for a fresh preview. Retention rules still apply. The runner saves a hold before a retry so that interruption or uncertainty cannot make it eligible again automatically.
+
+**Move failed files to the Space folder** is a separate per-preview option. After a normal or capped Trash run settles, it can create or verify the private root folder **Space Trimmer — Failed Trash Moves** and file exact confirmed-active failures from that run. It checks each target and the destination before submission and reports folder moves separately from Trash receipts. Unknown Trash results cannot enter this fallback. The local failure list still governs later retries.
+
+A positive native Move receipt does not yet count as a verified folder move. If the exact metadata readers have not made the moved file visible, current-run confirmation permits filing the other reviewed failures while keeping accepted IDs durably queued for verification. A fresh, account-bound read of the exact destination can verify those accepted IDs together. It requires the original record references, exact ID, backing file, name, size, owned active file state and matching directory. Each destination scan has finite page and node limits. Missing rows remain unresolved; the verifier never substitutes records or resends a Move.
+
+These verification reads share a 30-minute deadline. Checks begin immediately, then wait 1, 3, 7, 15, 30 and 60 seconds; subsequent waits are 60 seconds. Confirmations update the saved log and the open report as they arrive. Stop preserves the remaining accepted IDs. Scope, ownership, privacy, rate-limit and storage failures stop verification. The live verifier belongs to the current page; reload, navigation or closing Safari ends it. Saved evidence does not recreate its account authorization or resume it automatically.
 
 An HTTP 429 stops the operation without another service request. Valid retry deadlines are stored in rotating cooldown slots. New previews and runs check the longest known deadline. A same-page fallback retains the deadline if storage fails. Without a usable deadline, the panel stops and tells the user to wait before starting a fresh preview.
 
@@ -34,4 +42,4 @@ The older `/library` workflow uses `settings.js` to validate scope, defaults, an
 
 ## Safari permissions
 
-The extension uses `activeTab`, `scripting`, and `storage`. It has no persistent host permission, content script, background worker, native messaging, remote executable code, or permanent-deletion endpoint. [Security and privacy](../SECURITY.md)
+The extension uses `activeTab`, `scripting`, and `storage`. A small service worker listens for the explicit keyboard command and invokes the panel-opening helper shared with the popup. It does not scan, access file-service credentials, run cleanup, or resume saved work. There is no persistent host permission, automatic content script, native messaging, remote executable code, or permanent-deletion endpoint. [Security and privacy](../SECURITY.md)

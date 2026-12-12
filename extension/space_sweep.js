@@ -1,13 +1,19 @@
 'use strict';
 
 (() => {
-  const VERSION = '0.6.4';
+  const VERSION = '0.6.5';
   const PANEL_ID = 'local-chatgpt-space-retention-trimmer';
   const JOURNAL_KEY = 'spaceSweepJournal.v1';
   const COOLDOWN_KEYS = ['spaceSweepCooldown.v1.a','spaceSweepCooldown.v1.b'];
   const OPERATION_LOCK = 'local-chatgpt-space-retention-v1';
   const ACTIVE_PHASES = new Set(['RUNNING','REFRESHING','SUBMITTING','VERIFYING','UNKNOWN','JOURNAL_FAILED']);
   const NATIVE_BATCH_SIZE = 25;
+  const DEFERRED_ACCOUNT_PATTERN = /^[0-9a-f]{64}$/;
+  const DEFERRED_FILE_PATTERN = /^libfile_[0-9a-f]{32}$/;
+  const FOLDER_FAILURE_STAGES = new Set(['PATCH','POST_MOVE_AUTH','FILE_DETAIL','NODE_DETAIL','FOLDER_PRIVACY','FOLDER_NODES','LOCATION_VALIDATION']);
+  const FOLDER_VERIFICATION_DELAYS_MS = [0,1000,3000,7000,15000,30000,60000];
+  const FOLDER_VERIFICATION_INTERVAL_MS = 60000;
+  const FOLDER_VERIFICATION_BUDGET_MS = 30*60*1000;
   // Safari can inject the script again into the same isolated extension world.
   const cooldownStateKey=Symbol.for('local-chatgpt-space-retention.cooldown.v1');
   if (!globalThis[cooldownStateKey]) {
@@ -30,7 +36,23 @@
   function errorCode(error) { return /^[A-Z][A-Z0-9_]{0,80}$/.test(error?.code || '') ? error.code : 'SPACE_SWEEP_ERROR'; }
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function randomId() { return globalThis.crypto.randomUUID(); }
-  function needsReview(value) { return !!value && (ACTIVE_PHASES.has(value.phase) || value.pendingIds?.length > 0); }
+  function waitFor(ms,signal) {
+    return new Promise(resolve=>{
+      if (signal?.aborted) { resolve();return; }
+      const finish=()=>{
+        clearTimeout(timer);
+        signal?.removeEventListener('abort',finish);
+        resolve();
+      };
+      const timer=setTimeout(finish,ms);
+      signal?.addEventListener('abort',finish,{once:true});
+    });
+  }
+  function needsReview(value) {
+    return !!value && (ACTIVE_PHASES.has(value.phase) || value.pendingIds?.length>0 ||
+      ['CREATING','UNCERTAIN'].includes(value.folderMoves?.status) || !!value.folderMoves?.pendingId ||
+      value.folderMoves?.awaitingVerificationIds?.length>0);
+  }
 
   function validCooldown(value) {
     return value && Number.isSafeInteger(value.notBeforeMs) && value.notBeforeMs>=0 &&
@@ -100,8 +122,58 @@
       const current=parseSlots(await call('get',keys))[0];
       return current ? {revision:current.revision,payload:current.payload,report:current.report} : null;
     }
+    const deferredStore={
+      async read(accountKey) { return (await readDeferredSlots(accountKey))[0]?.entries ?? []; },
+      async update(accountKey,{failedIds=[],succeededIds=[],holdIds=[],releaseIds=[]}) {
+        const [current,inactive]=await readDeferredSlots(accountKey);
+        const entries=new Map((current?.entries ?? []).map(entry=>[entry.id,entry]));
+        for (const id of holdIds) {
+          if (!entries.has(id)) throw new Error('A deferred retry is missing from the local list.');
+          entries.set(id,{...entries.get(id),unresolved:true});
+        }
+        for (const id of releaseIds) {
+          if (entries.has(id)) entries.set(id,{id});
+        }
+        for (const id of failedIds) entries.set(id,{id});
+        for (const id of succeededIds) entries.delete(id);
+        const payload=JSON.stringify([...entries.values()]);
+        if (payload===(current?.payload ?? '[]')) return;
+        const [first,second]=deferredKeys(accountKey);
+        const target=current?.key===first ? second : first;
+        const revision=(current?.revision ?? 0)+1;
+        const value={revision,payload};
+        validateDeferredSlot(target,value);
+        if (inactive) await call('remove',target);
+        await call('set',{[target]:value});
+        const saved=(await readDeferredSlots(accountKey))[0];
+        if (saved?.revision!==revision || saved.payload!==payload) throw new Error('The saved deferred list failed readback.');
+      }
+    };
+    function deferredKeys(accountKey) {
+      if (!DEFERRED_ACCOUNT_PATTERN.test(accountKey)) throw new Error('The deferred list could not be bound to the current account.');
+      return ['a','b'].map(slot=>`spaceSweepDeferred.v1.${accountKey}.${slot}`);
+    }
+    function validateDeferredSlot(key,value) {
+      if (!Number.isSafeInteger(value?.revision) || value.revision<1 || typeof value.payload!=='string') {
+        throw new Error('A saved deferred-list slot is invalid.');
+      }
+      const entries=JSON.parse(value.payload);
+      if (!Array.isArray(entries) || entries.some(entry=>typeof entry?.id!=='string' || !DEFERRED_FILE_PATTERN.test(entry.id) ||
+        (entry.unresolved!==undefined && entry.unresolved!==true)) ||
+        new Set(entries.map(entry=>entry.id)).size!==entries.length) throw new Error('The saved deferred list is invalid.');
+      return {key,revision:value.revision,payload:value.payload,entries};
+    }
+    async function readDeferredSlots(accountKey) {
+      const slots=deferredKeys(accountKey),stored=await call('get',slots);
+      const values=slots.filter(key=>stored?.[key]!==undefined).map(key=>validateDeferredSlot(key,stored[key]))
+        .sort((left,right)=>right.revision-left.revision);
+      if (values.length>1 && values[0].revision===values[1].revision && values[0].payload!==values[1].payload) {
+        throw new Error('Saved deferred-list slots have conflicting revisions.');
+      }
+      return values;
+    }
     return {
-      readSnapshot,
+      readSnapshot,deferredStore,
       async readCooldown() { return (await readCooldownSlots())[0]?.value ?? null; },
       async writeCooldown(value) {
         if (!validCooldown(value)) throw new Error('The Space cooldown has an invalid deadline.');
@@ -141,7 +213,8 @@
   // in-memory preview plus an explicit Start in this page's closed shadow panel.
   function createRunner({client,journal,settings,now=()=>Date.now(),idFactory=randomId,
       assertScope=()=>{if (!scopeForUrl(globalThis.location.href)) throw new Error('Return to Space → All → Your items.');},
-      onChange=()=>{},wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
+      onChange=()=>{},wait=waitFor,
+      deferredStore=journal?.deferredStore,includeDeferred=false,fileFailuresInSpace=false}) {
     const policy = globalThis.LCLTSpacePolicy;
     if (!policy || !client?.inventory || !client?.refreshIds || !client?.trashBatch || !journal?.read || !journal?.write) {
       throw new Error('The Space cleanup modules are incomplete.');
@@ -151,6 +224,8 @@
     let phase='IDLE',plan=null,initial=null,previous=null,runId=null,stopRequested=false,controller=null,running=false;
     let completed=[],failed=[],notAttempted=[],additional=[],batches=0,nativeRequests=0,lastReceipt=null,pending=[],failure=null,finalAssessment=null,failureRecheck=null;
     let previousSnapshot=null,initialById=new Map(),fixedProtection=new Set();
+    let deferredAccountKey=null,deferredSnapshot=null,retryTargets=new Set(),deferredFailureCount=0;
+    let folderMoves=null,folderVerificationAcknowledged=false;
     const protectedMap = new Map();
     let reviewRevision=0,rateLimit=null;
     function report() {
@@ -161,6 +236,7 @@
         plannedTargetCount:plan?.targets.length ?? null,runTargetCount:plan?.runTargets.length ?? null,
         eligibleTargetCount:plan?.eligibleTargetIds.length ?? null,
         excludedIds:plan?.excludedIds ?? [],reviewRevision,succeededIds:completed,failedIds:failed,
+        deferredFailureCount,deferredRetainedCount:plan?.deferredIds.length ?? 0,includeDeferred,fileFailuresInSpace,folderVerificationAcknowledged,folderMoves,
         additionalProtectedIds:additional.filter(record=>!fixedProtection.has(record.id)).map(record=>record.id),
         batches,nativeRequests,pendingIds:pending,notAttemptedIds:notAttempted,lastReceipt,errorCode:failure,
         coverage:initial?.coverage ? {complete:initial.coverage.complete,canCleanAll:initial.coverage.canCleanAll,
@@ -175,15 +251,145 @@
     function setExclusions(ids) {
       assertScope();
       if (running || phase!=='PREVIEW' || !plan) throw new Error('Exclusions can change only while reviewing a fresh preview.');
-      plan=policy.withExclusions(plan,ids);fixedProtection=new Set([...plan.protectedIds,...plan.excludedIds]);reviewRevision++;notify();
+      plan=policy.withExclusions(plan,ids);fixedProtection=new Set([...plan.protectedIds,...plan.excludedIds,...plan.deferredIds]);reviewRevision++;notify();
       return plan;
     }
     function setPhase(next,detail={}) { phase=next;notify(detail); }
     function readOptions() { controller=new AbortController(); return {signal:controller.signal,onProgress:progress=>notify({progress})}; }
     function check() { assertScope(); if (stopRequested) { const e=new Error('Stopped.');e.code='SPACE_SWEEP_STOPPED';throw e; } }
+    function deferredError(error) {
+      return Object.assign(new Error('The local deferred list could not be verified. No further files will be submitted. Build a fresh preview.'),{
+        code:'SPACE_SWEEP_DEFERRED_LIST',cause:error
+      });
+    }
+    async function readDeferred() {
+      if (!deferredStore) return [];
+      try {
+        if (!DEFERRED_ACCOUNT_PATTERN.test(deferredAccountKey)) throw new Error('The current account could not be identified.');
+        return await deferredStore.read(deferredAccountKey);
+      } catch (error) { throw deferredError(error); }
+    }
+    async function updateDeferred({failedIds=[],succeededIds=[],holdIds=[],releaseIds=[]}={}) {
+      if (!deferredStore) return;
+      const completedRetries=succeededIds.filter(id=>retryTargets.has(id));
+      const unsubmittedRetries=releaseIds.filter(id=>retryTargets.has(id));
+      if (!failedIds.length && !completedRetries.length && !holdIds.length && !unsubmittedRetries.length) return;
+      try {
+        await deferredStore.update(deferredAccountKey,{failedIds,succeededIds:completedRetries,holdIds,releaseIds:unsubmittedRetries});
+        deferredFailureCount+=failedIds.length;
+      } catch (error) { throw deferredError(error); }
+    }
     async function save() {
       try { await journal.write(report()); }
       catch (_) { failure='SPACE_SWEEP_JOURNAL';setPhase('JOURNAL_FAILED');throw Object.assign(new Error('Run log could not be verified. No further files will be submitted.'),{code:'SPACE_SWEEP_JOURNAL'}); }
+    }
+    async function finish(terminalPhase) {
+      setPhase(terminalPhase);await save();
+      if (!fileFailuresInSpace || !failed.length || !['BATCH_LIMIT','COMPLETED_WITH_PROTECTIONS'].includes(terminalPhase)) return report();
+      const candidates=failed.filter(id=>!protectedMap.has(id));
+      if (!candidates.length) return report();
+      folderMoves={status:'CHECKING',folderId:null,movedIds:[],alreadyFiledIds:[],pendingId:null,awaitingVerificationIds:[],errorCode:null,
+        verificationRounds:0,verificationChecks:0,failureStage:null,httpStatus:null,receiptConfirmed:false};
+      try {
+        check();notify();
+        const found=await client.findFailureFolder(readOptions());controller=null;check();
+        if (!found) {
+          // Persist creation intent before the request. Saved reports are
+          // evidence only and never resume an interrupted folder operation.
+          folderMoves.status='CREATING';await save();check();notify();
+        }
+        folderMoves.folderId=found || await client.createFailureFolder({shouldStop:()=>stopRequested});
+        check();
+        for (const id of candidates) {
+          folderMoves.status='MOVING';folderMoves.pendingId=id;await save();check();notify();
+          controller=new AbortController();
+          const outcome=await client.moveFailedFile(initialById.get(id),{shouldStop:()=>stopRequested,signal:controller.signal,
+            deferVerification:folderVerificationAcknowledged});
+          controller=null;
+          if (outcome==='moved') folderMoves.movedIds.push(id);
+          else if (outcome==='already-in-folder') folderMoves.alreadyFiledIds.push(id);
+          else if (outcome==='accepted') {
+            if (!folderVerificationAcknowledged || typeof client.verifyAcceptedFolderMoves!=='function') {
+              throw Object.assign(new Error('Folder verification continuation was not authorized or is unavailable.'),{
+                code:'SPACE_SWEEP_FOLDER_VERIFY_ACK',folderMoveUncertain:true,receiptConfirmed:true});
+            }
+            folderMoves.awaitingVerificationIds.push(id);folderMoves.receiptConfirmed=true;
+            // First preserve the accepted result with its original pending intent.
+            // A failed second write must still leave a durable unresolved record.
+            await save();
+          }
+          else throw new Error('Unrecognized folder move result.');
+          folderMoves.pendingId=null;
+          await save();
+          check();
+        }
+        if (folderMoves.awaitingVerificationIds.length) await verifyAcceptedFolderMoves();
+        folderMoves.status='COMPLETED';
+      } catch (error) {
+        if (phase==='JOURNAL_FAILED') throw error;
+        if (error?.status===429) {
+          try { await recordRateLimit(error.cooldown); } catch (storageError) { error=storageError; }
+        }
+        if (!error?.folderMoveUncertain) folderMoves.pendingId=null;
+        folderMoves.status=folderMoves.pendingId || folderMoves.awaitingVerificationIds.length || error?.folderCreateUncertain ? 'UNCERTAIN' : stopRequested ? 'STOPPED' : 'BLOCKED';
+        folderMoves.errorCode=errorCode(error);
+        folderMoves.failureStage=FOLDER_FAILURE_STAGES.has(error?.failureStage) ? error.failureStage : null;
+        const status=error?.httpStatus ?? error?.status;
+        folderMoves.httpStatus=Number.isInteger(status) && status>=100 && status<=599 ? status : null;
+        folderMoves.receiptConfirmed=error?.receiptConfirmed===true ||
+          (!folderMoves.pendingId && folderMoves.awaitingVerificationIds.length>0);
+      } finally { controller=null; }
+      await save();return report();
+    }
+    async function verifyAcceptedFolderMoves() {
+      let expired=false;
+      const startedAt=now();
+      const verification=new AbortController();
+      controller=verification;
+      const {signal}=verification;
+      const deadline=setTimeout(()=>{expired=true;verification.abort();},FOLDER_VERIFICATION_BUDGET_MS);
+      function checkVerification() {
+        check();
+        if (expired || now()-startedAt>=FOLDER_VERIFICATION_BUDGET_MS) {
+          throw Object.assign(new Error('The folder verification deadline was reached.'),{code:'SPACE_SWEEP_FOLDER_VERIFY_TIMEOUT'});
+        }
+      }
+      try {
+        while (folderMoves.awaitingVerificationIds.length) {
+          checkVerification();
+          const round=folderMoves.verificationRounds;
+          const delay=Math.min(FOLDER_VERIFICATION_DELAYS_MS[round] ?? FOLDER_VERIFICATION_INTERVAL_MS,
+            FOLDER_VERIFICATION_BUDGET_MS-(now()-startedAt));
+          if (delay) {
+            folderMoves.status='WAITING';await save();checkVerification();notify({folderVerificationDelayMs:delay});
+            await wait(delay,signal);
+          }
+          checkVerification();folderMoves.status='VERIFYING';folderMoves.verificationRounds=round+1;
+          await save();checkVerification();notify();checkVerification();
+          const awaiting=new Set(folderMoves.awaitingVerificationIds);
+          let confirmedIds;
+          folderMoves.verificationChecks++;
+          try {
+            confirmedIds=await client.verifyAcceptedFolderMoves([...awaiting].map(id=>initialById.get(id)),{signal});
+          } catch (error) {
+            if (error?.status===429) throw error;
+            checkVerification();
+            if (!transientFailureRead(error)) throw error;
+            continue;
+          }
+          checkVerification();
+          if (!Array.isArray(confirmedIds) || confirmedIds.length!==new Set(confirmedIds).size ||
+              confirmedIds.some(id=>!awaiting.has(id))) {
+            throw Object.assign(new Error('The folder verification result was not recognized.'),{code:'SPACE_SWEEP_FOLDER_VERIFY_RESULT'});
+          }
+          if (confirmedIds.length) {
+            const confirmed=new Set(confirmedIds);
+            folderMoves.movedIds.push(...confirmedIds);
+            folderMoves.awaitingVerificationIds=folderMoves.awaitingVerificationIds.filter(id=>!confirmed.has(id));
+            await save();notify();
+          }
+        }
+      } finally { clearTimeout(deadline);controller=null; }
     }
     function requireCoverage(result) {
       if (result?.coverage?.complete !== true || result.coverage.canCleanAll !== true) {
@@ -294,6 +500,8 @@
       if (running || phase==='SCANNING') throw new Error('An operation is already in progress.');
       assertScope();stopRequested=false;failure=null;plan=null;initial=null;finalAssessment=null;
       runId=null;completed=[];failed=[];notAttempted=[];additional=[];pending=[];batches=0;nativeRequests=0;lastReceipt=null;failureRecheck=null;
+      deferredAccountKey=null;deferredSnapshot=null;retryTargets=new Set();deferredFailureCount=0;
+      folderMoves=null;folderVerificationAcknowledged=false;
       reviewRevision=0;setPhase('SCANNING');
       try {
         previousSnapshot=await readRunSnapshot();
@@ -301,14 +509,24 @@
         await assertCooldownElapsed(previous);
         check();
         if (previous && (previous.schema!=='space-retention-run/v1' || previous.resumeAuthority!==false)) throw new Error('The saved run log has an unsupported format.');
-        initial=await client.inventory(readOptions());check();requireCoverage(initial);
-        plan=policy.planRetention({records:initial.records,witness:initial.witness,settings:config,nowMs:now()});
+        initial=await client.inventory({...readOptions(),bindDeferredAccount:!!deferredStore});check();requireCoverage(initial);
+        deferredAccountKey=initial.deferredAccountKey ?? null;
+        const savedDeferred=await readDeferred();
+        check();deferredSnapshot=JSON.stringify(savedDeferred);
+        const activeIds=new Set(initial.records.map(record=>record.id));
+        const deferredFiles=savedDeferred.filter(entry=>activeIds.has(entry.id));
+        let proposed=policy.planRetention({records:initial.records,witness:initial.witness,settings:config,nowMs:now(),deferredFiles,includeDeferred});
         if (preservedIds.size) {
-          const exclusions=plan.eligibleTargetIds.filter(id=>preservedIds.has(id));
-          if (exclusions.length) plan=policy.withExclusions(plan,exclusions);
+          const exclusions=proposed.eligibleTargetIds.filter(id=>preservedIds.has(id));
+          if (exclusions.length) proposed=policy.withExclusions(proposed,exclusions);
         }
+        if (fileFailuresInSpace && !proposed.noTargets) {
+          // Catch a folder verification failure before the user authorizes a Trash request.
+          await client.findFailureFolder(readOptions());check();
+        }
+        plan=proposed;
         initialById=new Map(initial.records.map(record=>[record.id,record]));
-        fixedProtection=new Set([...plan.protectedIds,...plan.excludedIds]);
+        fixedProtection=new Set([...plan.protectedIds,...plan.excludedIds,...plan.deferredIds]);
         setPhase('PREVIEW',{previousNeedsReview:needsReview(previous)});
         return plan;
       } catch (error) {
@@ -318,8 +536,9 @@
         failure=errorCode(error);setPhase(stopRequested?'STOPPED':'BLOCKED');throw error;
       } finally { controller=null; }
     }
-    async function run({acknowledgePrevious=false}={}) {
+    async function run({acknowledgePrevious=false,acknowledgeDeferredFolderVerification=false}={}) {
       if (!plan || plan.noTargets || phase!=='PREVIEW' || running) throw new Error('Build and review a fresh preview first.');
+      if (typeof acknowledgeDeferredFolderVerification!=='boolean') throw new Error('Folder verification authorization must be a Boolean.');
       assertScope();
       if (now()-plan.createdAtMs > 15*60*1000) throw new Error('This preview expired. Build a new inventory.');
       running=true;stopRequested=false;notify();
@@ -334,17 +553,27 @@
         }
         await assertCooldownElapsed(latest?.report);
         check();
+        const currentDeferred=await readDeferred();
+        check();
+        if (JSON.stringify(currentDeferred)!==deferredSnapshot) {
+          plan=null;failure='SPACE_SWEEP_DEFERRED_LIST_CHANGED';setPhase('BLOCKED');
+          throw Object.assign(new Error('The saved deferred list changed after preview. Build and confirm a fresh preview.'),{code:failure});
+        }
         if (needsReview(previous) && !acknowledgePrevious) throw new Error('Review the previous interrupted run and acknowledge it before starting a fresh plan.');
+        folderVerificationAcknowledged=fileFailuresInSpace && acknowledgeDeferredFolderVerification;
       } catch (error) {
         running=false;
         if (stopRequested) setPhase('STOPPED');
+        else if (error?.code==='SPACE_SWEEP_DEFERRED_LIST') { plan=null;failure=errorCode(error);setPhase('BLOCKED'); }
         else if (error?.status===429) { failure=errorCode(error);setPhase('BLOCKED'); }
         else notify();
         throw error;
       }
       runId=idFactory();completed=[];failed=[];notAttempted=[];additional=[];batches=0;nativeRequests=0;pending=[];lastReceipt=null;failure=null;failureRecheck=null;
       let lastSentBatch=-1;
-      protectedMap.clear();[...plan.protectedRecords,...(plan.excludedRecords || [])].forEach(record=>protectedMap.set(record.id,record));
+      const trackedIds=new Set(plan.deferredFiles.map(entry=>entry.id));
+      retryTargets=new Set(plan.runTargetIds.filter(id=>trackedIds.has(id)));
+      protectedMap.clear();[...plan.protectedRecords,...plan.excludedRecords].forEach(record=>protectedMap.set(record.id,record));
       setPhase('RUNNING');
       try {
         await save();
@@ -380,11 +609,16 @@
           const raw=new Map(current.records.map(record=>[record.id,record]));
           const targets=safeIds.map(id=>raw.get(id));
           if (targets.some(record=>!record)) throw new Error('The refreshed batch did not cover every target.');
-          check();pending=safeIds;setPhase('SUBMITTING');await save();
-          try { check(); }
+          check();
+          const heldRetries=safeIds.filter(id=>retryTargets.has(id));
+          // A tab can close after a request is sent. Persist holds for retried
+          // identities before submitting; only exact settled results clear them.
+          await updateDeferred({holdIds:heldRetries});
+          pending=safeIds;setPhase('SUBMITTING');
+          try { await save();check(); }
           catch (error) {
-            notAttempted.push(...safeIds);
-            pending=[];
+            notAttempted.push(...safeIds);pending=[];
+            await updateDeferred({releaseIds:heldRetries});
             throw error;
           }
           // Stop does not abort a sent mutation. The adapter checks again after authentication.
@@ -409,8 +643,11 @@
             lastReceipt=policy.reconcileReceipt({submittedIds:safeIds,receipt:{succeededIds:lastReceipt.succeededIds,
               notAttemptedIds:lastReceipt.notAttemptedIds,unknownIds:pending}});
             failure=errorCode(await recordRateLimit(receipt.cooldown));
+            await updateDeferred({succeededIds:lastReceipt.succeededIds,releaseIds:lastReceipt.notAttemptedIds});
             setPhase(pending.length?'UNKNOWN':'BLOCKED');await save();return report();
           }
+          pending=[...nativeUnknownIds,...nativeFailedIds];
+          await updateDeferred({succeededIds:lastReceipt.succeededIds,releaseIds:lastReceipt.notAttemptedIds});
           if (nativeFailedIds.length) {
             // A native false receipt does not prove that the file stayed active.
             // Keep these identities durably pending until a fresh exact-ID read
@@ -418,12 +655,13 @@
             failureRecheck={normalizedFailedCount:nativeFailedIds.length,normalizedUnknownCount:nativeUnknownIds.length,
               checks:0,maximumChecks:failureRecheckDelays.length,deadlineMs:failureRecheckBudgetMs,
               retryableReadErrors:0,lastMissingCount:null,status:'PENDING'};
-            pending=[...nativeUnknownIds,...nativeFailedIds];setPhase('REFRESHING');await save();
+            setPhase('REFRESHING');await save();
             const rechecked=await recheckFailedTargets(nativeFailedIds);
             const {confirmedFailedIds,uncertainFailedIds}=rechecked;
             lastReceipt=policy.reconcileReceipt({submittedIds:safeIds,receipt:{succeededIds:lastReceipt.succeededIds,
               failedIds:confirmedFailedIds,notAttemptedIds:lastReceipt.notAttemptedIds,unknownIds:[...nativeUnknownIds,...uncertainFailedIds]}});
             failed.push(...confirmedFailedIds);pending=lastReceipt.unknownIds;
+            await updateDeferred({failedIds:confirmedFailedIds});
             if (uncertainFailedIds.length) {
               failure=rechecked.rateLimitError
                 ? errorCode(await recordRateLimit(rechecked.rateLimitError.cooldown))
@@ -441,7 +679,7 @@
           }
         }
         check();
-        if (plan.runTargets.length<plan.targets.length) { setPhase('BATCH_LIMIT');await save();return report(); }
+        if (plan.runTargets.length<plan.targets.length) return await finish('BATCH_LIMIT');
         setPhase('VERIFYING');await save();
         const final=await client.inventory(readOptions());controller=null;check();requireCoverage(final);
         const assessment=policy.validateBatch({plan,currentRecords:final.records,currentWitness:final.witness,
@@ -458,8 +696,7 @@
           exactRetainedCount:final.records.length===Math.min(config.keepCount,plan.inventoryCount)};
         const exact=assessment.finished && !finalAssessment.requiresReconciliation && finalAssessment.exactRetainedCount &&
           failed.length===0 && !additional.some(record=>!plan.protectedIds.includes(record.id)) && finalAssessment.newArrivalIds.length===0;
-        setPhase(exact?'COMPLETED':finalAssessment.requiresReconciliation?'RECONCILIATION_REQUIRED':'COMPLETED_WITH_PROTECTIONS');
-        await save();return report();
+        return await finish(exact?'COMPLETED':finalAssessment.requiresReconciliation?'RECONCILIATION_REQUIRED':'COMPLETED_WITH_PROTECTIONS');
       } catch (error) {
         if (error?.status===429 && error.code!=='SPACE_API_RATE_LIMIT') {
           try { error=await recordRateLimit(error.cooldown); } catch (storageError) { error=storageError; }
@@ -505,6 +742,7 @@
       .run-limit-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:10px}.run-limit-fields label{min-width:0}.run-limit-fields input{display:block;width:100%;margin-top:4px;padding:6px;border:1px solid #bdcbbf;border-radius:7px;background:#fff;color:var(--ink)}.limit-help{margin-top:8px}.limit-edit{padding:0;min-height:26px;color:var(--teal);text-align:left}
       .authority{margin-top:15px;border-top:1px solid var(--line);padding-top:16px}.authority h3{font-size:13px;font-weight:650;letter-spacing:-.2px;margin:0 0 5px}.review-copy{font-size:11px;color:var(--muted);line-height:1.65;margin-bottom:11px}.check{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:11px;line-height:1.6;margin:8px 0;background:#fff}.check input{appearance:auto;width:15px;height:15px;margin:2px 0 0;flex:none;accent-color:var(--teal)}.phrase-label{display:block;font-size:10px;color:var(--muted);margin:13px 0 6px}.phrase-label strong{color:var(--ink);font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);padding:2px 5px;border-radius:4px}.phrase{width:100%;border:1px solid #bdcbbf;border-radius:8px;background:#fff;padding:10px 12px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
       .foot{border-top:1px solid var(--line);padding:12px 20px 14px;background:var(--paper)}.foot-actions{display:flex;align-items:center;gap:6px}.stop{border:1px solid #d6dfd4;border-radius:7px;background:#fff;color:var(--red);padding:6px 10px;font-size:11px;font-weight:600;min-height:31px}.stop:disabled{color:#9aa59a;background:var(--surface)}.text-button{border:0;border-radius:6px;background:transparent;color:var(--muted);padding:6px 7px;font-size:10px;min-height:31px}.text-button:hover{color:var(--teal);background:var(--teal-soft)}.foot-note{font-size:9px;color:var(--muted);line-height:1.6;margin-top:9px}.version{margin-left:auto;color:#8a968c;font:9px ui-monospace,SFMono-Regular,Menlo,monospace}
+      .completion-support{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.completion-support h3{margin:0 0 4px;font-size:12px;font-weight:650}.completion-support p{color:var(--muted);font-size:11px;line-height:1.6}.completion-support a{color:var(--teal);text-underline-offset:2px}.completion-support a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
       .steps{margin-bottom:18px}.status{margin-top:12px}.metrics{margin-top:12px}.metric{padding-top:10px;padding-bottom:10px}.examples{margin-top:12px}.examples summary{padding-top:9px;padding-bottom:9px}.authority{margin-top:12px;padding-top:12px}.review-copy{margin-bottom:9px}
       .shell{height:100%;min-height:0}.body{min-width:0;min-height:0}.resize-handle{position:absolute;z-index:1;display:var(--resize-handle-display,block);margin:0;padding:0;border:0;background:transparent;color:var(--teal);touch-action:none;user-select:none;-webkit-user-select:none}.resize-handle::after{content:'';position:absolute;border-radius:2px;background:#88a89b;opacity:.65}.resize-width{left:-5px;top:24px;bottom:26px;width:10px;cursor:ew-resize}.resize-width::after{left:4px;top:calc(50% - 14px);width:2px;height:28px}.resize-height{left:26px;right:26px;bottom:-5px;height:10px;cursor:ns-resize}.resize-height::after{top:4px;left:calc(50% - 14px);height:2px;width:28px}.resize-both{left:0;bottom:0;width:26px;height:26px;border-radius:0 0 0 20px;cursor:nesw-resize}.resize-both::after{left:8px;bottom:8px;width:8px;height:8px;background:transparent;border-left:2px solid #88a89b;border-bottom:2px solid #88a89b;border-radius:0}.resize-handle:hover::after,.resize-handle:focus-visible::after{opacity:1}.resize-handle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
       button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #85c5ae;outline-offset:3px}input:disabled{opacity:.6}button:disabled{cursor:default}[hidden]{display:none!important}::selection{background:#cde8db;color:var(--ink)}@keyframes scan-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}@media(max-width:480px){.head,.body{padding-left:16px;padding-right:16px}.foot{padding-left:16px;padding-right:16px}.metric{padding-left:8px;padding-right:8px}.metric dd{font-size:18px}}
@@ -515,7 +753,8 @@
       <div id="configuration"><h2>Keep your latest files.</h2><p class="lede">Choose how many files to keep, review the plan, then move older files to Trash.</p>
       <p class="scope"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h4l1 1h5v7H3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Your items<span class="separator">/</span>All file types · Across folders</p>
       <div class="retention"><label class="field-label" for="keep">Keep latest</label><div class="count-row"><input id="keep" type="number" min="1" max="1000000" step="1" aria-describedby="keep-help"><span class="unit">files</span></div><p id="keep-help" class="field-help">Ranked by each file’s latest available activity.</p></div>
-      <details id="protection-options"><summary>Extra protection <span class="optional">Optional</span></summary><div class="detail-body"><label class="age-label" for="age">Also preserve files active within <input id="age" type="number" min="0" max="365000" step="any" required aria-describedby="age-help"> days</label><p id="age-help">Set to 0 to keep only your latest file count. A longer window may preserve additional files.</p><p style="margin-top:8px">Activity includes creation, upload, modification, processing and last-opened dates when available.</p></div></details>
+      <details id="protection-options"><summary>Extra protection <span class="optional">Optional</span></summary><div class="detail-body"><label class="age-label" for="age">Also preserve files active within <input id="age" type="number" min="0" max="365000" step="any" required aria-describedby="age-help"> days</label><p id="age-help">Set to 0 to turn off extra age protection. A longer window may preserve additional files.</p><p style="margin-top:8px">Activity includes creation, upload, modification, processing and last-opened dates when available.</p></div></details>
+      <details id="deferred-options"><summary>Failed files</summary><div class="detail-body"><label class="check"><input id="include-deferred" type="checkbox" aria-describedby="deferred-help"><span>Include previously failed files</span></label><p id="deferred-help">Confirmed failures stay out of new plans unless you opt in. Retention rules and run limits still apply. Unresolved results stay protected.</p><label class="check"><input id="file-failures" type="checkbox" aria-describedby="folder-help"><span>Move failed files to the Space folder</span></label><p id="folder-help">After cleanup, put confirmed failures from this run in <strong>Space Trimmer — Failed Trash Moves</strong> in your personal Space. Trimmer creates the folder when needed. Accepted moves may await metadata verification while the other reviewed failures are filed. Only verification reads repeat; uncertain requests stop filing. Both choices apply to this preview only.</p></div></details>
       <details id="run-limit-options"><summary>Run limits <span id="run-limit-summary" class="optional"></span></summary><div class="detail-body">
         <div class="run-limit-fields">
           <label>Files per batch<input id="batch-size" type="number" min="1" max="100" step="1" required></label>
@@ -523,20 +762,26 @@
           <label>Pause (seconds)<input id="pause-seconds" type="number" min="0" max="60" step="0.001" required></label>
         </div><p id="batch-limit-help" class="limit-help">Set maximum batches to 0 to preview all eligible files for this run.</p>
       </div></details><button id="preview" class="primary"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Preview cleanup</button></div>
-      <div id="review-heading" class="review-heading" hidden><div class="review-row"><h2 id="review-title">Review your cleanup.</h2><button id="adjust" class="text-button">Edit settings</button></div><p id="plan-detail" class="lede"></p></div>
+      <div id="review-heading" class="review-heading" hidden><div class="review-row"><h2 id="review-title">Review your cleanup.</h2><button id="adjust" class="text-button">Edit settings</button></div><p id="plan-detail" class="lede"></p><p id="deferred-summary" class="inspection-note" hidden></p><p id="folder-status" class="inspection-note" role="status" hidden></p></div>
       <div class="status"><span class="status-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 6.5v4M10 13.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><div id="status-label" class="status-label">Preview before cleanup.</div><p id="status" role="status" aria-live="polite">Review the inventory and confirm cleanup before files move to Trash.</p></div></div>
       <dl id="summary" class="metrics" hidden><div class="metric"><dt>Files found</dt><dd id="total-count">—</dd></div><div class="metric keep"><dt>Protected</dt><dd id="protected-count">—</dd></div><div class="metric"><dt>This run, up to</dt><dd id="target-count">—</dd><dd><button id="edit-limit" class="text-button limit-edit" type="button">Edit limit</button></dd></div></dl>
       <div id="run-progress" class="progress" hidden><div class="progress-copy"><span id="progress-copy"></span><span id="failed-copy" class="failures"></span></div><div id="progress-meter" class="track" role="progressbar" aria-label="Cleanup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill" class="fill"></div></div></div>
-      <details id="examples-wrap" class="examples" hidden open><summary>Inspect the complete frozen plan</summary><div class="inspection-tools"><label>Search filename or exact ID<input id="review-query" type="search" maxlength="1024" autocomplete="off"></label><label>Show<select id="review-role"><option value="run">This run · in submission order</option><option value="other">Other eligible files</option><option value="all">All records</option><option value="protected">Protected by retention</option><option value="excluded">Preserved by you</option></select></label><button id="export-plan" class="text-button">Export frozen plan</button></div><p id="review-counts" class="inspection-note"></p><ul id="examples" hidden></ul><div class="review-pager"><button id="review-prev" class="text-button">Previous</button><p id="review-page" role="status" aria-live="polite"></p><button id="review-next" class="text-button">Next</button></div><p class="inspection-note">Search only filters this view. Preserving an eligible file updates the shortlist and clears confirmation. After Start, this run can move fewer files when they change or become protected. Exports stay local and contain filenames and exact IDs.</p></details>
+      <section id="completion-support" class="completion-support" aria-labelledby="support-heading" hidden>
+        <h3 id="support-heading">Saved you some time?</h3>
+        <p>Space Trimmer is free and independently maintained. If you found it useful, you can <a href="https://ko-fi.com/foenkelito" target="_blank" rel="noopener noreferrer">support my work on Ko-fi</a>.</p>
+      </section>
+      <details id="examples-wrap" class="examples" hidden open><summary>Inspect the complete frozen plan</summary><div class="inspection-tools"><label>Search filename or exact ID<input id="review-query" type="search" maxlength="1024" autocomplete="off"></label><label>Show<select id="review-role"><option value="run">This run · in submission order</option><option value="other">Other eligible files</option><option value="all">All records</option><option value="protected">Protected files</option><option value="excluded">Preserved by you</option><option value="deferred">Previously failed files</option></select></label><button id="export-plan" class="text-button">Export frozen plan</button></div><p id="review-counts" class="inspection-note"></p><ul id="examples" hidden></ul><div class="review-pager"><button id="review-prev" class="text-button">Previous</button><p id="review-page" role="status" aria-live="polite"></p><button id="review-next" class="text-button">Next</button></div><p class="inspection-note">Search only filters this view. Preserving an eligible file updates the shortlist and clears confirmation. After Start, this run can move fewer files when they change or become protected. Exports stay local and contain filenames and exact IDs.</p></details>
       <div id="authority" class="authority" hidden><h3>Confirm cleanup.</h3><p id="review-copy" class="review-copy">Files move to recoverable Trash. Project links may be removed. Recovery depends on your workspace and may be shorter than 30 days.</p>
-      <label class="check"><input id="agree" type="checkbox"><span>I reviewed the exact files under This run and authorize moving them to Trash.</span></label>
+      <label class="check"><input id="agree" type="checkbox"><span id="agree-text">I reviewed the exact files under This run and authorize moving them to Trash.</span></label>
       <div id="prior-review" hidden><p id="prior-details" class="review-copy"></p><button id="reviewed-log" class="text-button" type="button">Download the run log from this preview</button>
       <label class="check"><input id="prior" type="checkbox"><span>I reviewed the saved interrupted run shown at preview and authorize a fresh plan.</span></label></div>
       <label class="phrase-label" for="phrase">To confirm, type <strong id="phrase-label"></strong></label><input id="phrase" class="phrase" type="text" autocomplete="off" spellcheck="false" aria-describedby="review-copy">
       <button id="run" class="start" disabled>Start cleanup</button></div>
-      </div><footer class="foot"><div class="foot-actions"><button id="stop" class="stop" title="Stop after the current Trash request settles" disabled>Stop</button><button id="download" class="text-button">Current report</button><button id="saved" class="text-button">Saved run log</button><span class="version">v${VERSION}</span></div><p class="foot-note">Keep this tab open. Stop lets the current Trash request finish.</p></footer></section>`;
+      </div><footer class="foot"><div class="foot-actions"><button id="stop" class="stop" title="Stop after the current request settles" disabled>Stop</button><button id="download" class="text-button">Current report</button><button id="saved" class="text-button">Saved run log</button><span class="version">v${VERSION}</span></div><p class="foot-note">Keep this tab open. Stop lets the current request finish.</p></footer></section>`;
     const node=id=>root.getElementById(id);
     node('keep').value=String(settings.keepCount);node('age').value=String(settings.minimumAgeDays);node('review-role').value='run';
+    node('include-deferred').checked=false;
+    node('file-failures').checked=false;
     const batchSizeInput=node('batch-size'),maxBatchesInput=node('max-batches'),pauseInput=node('pause-seconds');
     batchSizeInput.value=String(settings.batchSize);maxBatchesInput.value=String(settings.maxBatches);pauseInput.value=String(settings.pauseMs/1000);
     const settingsInputs=[node('keep'),node('age'),batchSizeInput,maxBatchesInput,pauseInput],preservedIds=new Set();
@@ -564,7 +809,8 @@
       node('examples').replaceChildren();
       const eligible=new Set(plan.eligibleTargetIds),excluded=new Set(plan.excludedIds);
       const moved=new Set(report.succeededIds),failedIds=new Set(report.failedIds),pendingIds=new Set(report.pendingIds),changed=new Set(report.additionalProtectedIds);
-      const labels={NEWEST_N:`Newest ${plan.settings.keepCount}`,AGE_WINDOW:`Active within ${plan.settings.minimumAgeDays} days`,USER_EXCLUDED:'Preserved by you for this preview',ELIGIBLE_OLDER:'Older eligible file'};
+      const labels={NEWEST_N:`Newest ${plan.settings.keepCount}`,AGE_WINDOW:`Active within ${plan.settings.minimumAgeDays} days`,USER_EXCLUDED:'Preserved by you for this preview',DEFERRED_FAILURE:'Deferred after a failed attempt',ELIGIBLE_OLDER:'Older eligible file'};
+      const deferred=new Set(plan.deferredIds || []);
       for (const file of reviewView.records) {
         const li=document.createElement('li'),name=document.createElement('strong'),identity=document.createElement('code'),detail=document.createElement('p');
         li.className='review-record';name.className='file-name';name.textContent=file.name || '(unnamed file)';identity.textContent=file.id;
@@ -574,7 +820,10 @@
         else if(pendingIds.has(file.id))reason='Awaiting a settled result; review the run report';
         else if(changed.has(file.id))reason='Additional protection gained during this run';
         else if(failedIds.has(file.id))reason='Known failure · skipped for this run';
-        detail.className='file-date';detail.textContent=`${reason}. Latest activity: ${new Date(file.latestActivityMs).toISOString()}. Size: ${file.sizeBytes===null?'unknown':file.sizeBytes+' bytes'}.`;
+        const failureStatus=file.previouslyFailed ? file.retryUnresolved?'Unresolved result · retry blocked':deferred.has(file.id)
+          ? 'Previous failure · excluded until you opt in to a new preview'
+          : file.role==='candidate'?'Previous failure · included for review':'Previous failure · preserved by this plan' : null;
+        detail.className='file-date';detail.textContent=`${reason}. ${failureStatus?`${failureStatus}. `:''}Latest activity: ${new Date(file.latestActivityMs).toISOString()}. Size: ${file.sizeBytes===null?'unknown':file.sizeBytes+' bytes'}.`;
         li.append(name,identity,detail);
         if(eligible.has(file.id)) {
           const label=document.createElement('label'),checkbox=document.createElement('input'),text=document.createElement('span');
@@ -592,7 +841,7 @@
         node('examples').append(li);
       }
       node('examples').hidden=false;node('examples-wrap').hidden=false;
-      node('review-counts').textContent=`Frozen ${new Date(plan.createdAtMs).toISOString()} · ${reviewView.counts.run.toLocaleString()} in this run · ${reviewView.counts.other.toLocaleString()} other eligible · ${reviewView.counts.protected.toLocaleString()} protected by retention · ${reviewView.counts.excluded.toLocaleString()} preserved by you.`;
+      node('review-counts').textContent=`Frozen ${new Date(plan.createdAtMs).toISOString()} · ${reviewView.counts.run.toLocaleString()} in this run · ${reviewView.counts.other.toLocaleString()} other eligible · ${reviewView.counts.protected.toLocaleString()} protected · ${reviewView.counts.excluded.toLocaleString()} preserved by you · ${(reviewView.counts.deferred || 0).toLocaleString()} previously failed.`;
       node('review-page').textContent=`Page ${reviewView.page} of ${reviewView.pageCount} · ${reviewView.matchedCount.toLocaleString()} matching records`;
       node('review-prev').disabled=reviewView.page<=1;node('review-next').disabled=reviewView.page>=reviewView.pageCount;
     }
@@ -628,11 +877,24 @@
       node('run').disabled=busy || !runner?.getPlan() || runner.getPlan().noTargets || !node('agree').checked ||
         node('phrase').value!==`KEEP ${runner.getPlan().settings.keepCount}` || (runner.previousNeedsReview() && !node('prior').checked);
     }
-    function change({phase,report,plan,progress,stopping,failureRecheckDelayMs,failureRecheckAttempt}) {
+    function change({phase,report,plan,progress,stopping,failureRecheckDelayMs,failureRecheckAttempt,folderVerificationDelayMs}) {
       const focusedBefore=root.activeElement;
       busy=runner?.isRunning() || ['SCANNING','RUNNING','REFRESHING','SUBMITTING','VERIFYING'].includes(phase);
+      // Terminal updates can arrive while the final journal write is still in progress.
+      const completed=['COMPLETED','COMPLETED_WITH_PROTECTIONS','BATCH_LIMIT'].includes(phase);
+      const settled=!report.failedIds.length && !report.pendingIds.length && !report.notAttemptedIds.length &&
+        !report.errorCode && !report.rateLimit;
+      const reconciled=phase==='BATCH_LIMIT' || (report.verification?.requiresReconciliation===false &&
+        report.remainingPlannedTargets?.length===0);
+      const showSupport=!busy && !stopping && completed && report.runId && report.succeededIds.length>0 && settled && reconciled;
+      node('completion-support').hidden=!showSupport;
       node('preview').disabled=busy;node('edit-limit').disabled=busy;node('stop').disabled=!busy;
       for (const input of settingsInputs) input.disabled=busy;
+      node('include-deferred').disabled=busy || !!plan;
+      node('file-failures').disabled=busy || !!plan;
+      node('agree-text').textContent=report.fileFailuresInSpace
+        ? 'I authorize moving the reviewed files to Trash and filing any confirmed failures from this run in the dedicated Space folder, continuing with the reviewed list while accepted moves await verification.'
+        : 'I reviewed the exact files under This run and authorize moving them to Trash.';
       visualPhase(phase);
       node('configuration').hidden=!!plan;
       node('review-heading').hidden=!plan;
@@ -667,7 +929,25 @@
         node('plan-detail').textContent=`Keeping the latest ${plan.protectedIds.length.toLocaleString()} files${plan.settings.minimumAgeDays ? `, plus activity within ${plan.settings.minimumAgeDays} days` : ', across every folder'}.${plan.settings.maxBatches ? ` ${view.eligible.toLocaleString()} eligible files · Up to ${view.runMaximum.toLocaleString()} this run · ${plan.settings.maxBatches.toLocaleString()} ${plan.settings.maxBatches===1?'batch':'batches'} maximum.` : ''}`;
         node('summary').hidden=false;
         node('total-count').textContent=plan.inventoryCount.toLocaleString();
-        node('protected-count').textContent=(plan.protectedIds.length+plan.ageProtectedIds.length+(plan.excludedIds?.length || 0)+report.additionalProtectedIds.length).toLocaleString();
+        node('protected-count').textContent=new Set([...plan.protectedIds,...plan.ageProtectedIds,...(plan.excludedIds || []),...(plan.deferredIds || []),...report.additionalProtectedIds]).size.toLocaleString();
+        node('deferred-summary').hidden=!(plan.deferredFiles?.length);
+        node('deferred-summary').textContent=plan.deferredFiles?.length ? `${plan.deferredFiles.length.toLocaleString()} previous ${plan.deferredFiles.length===1?'failure is':'failures are'} tracked locally. ${(plan.deferredIds?.length || 0).toLocaleString()} held out of this preview. Inspect Previously failed files in the plan.` : '';
+        const folder=report.folderMoves;
+        const uncertainFolderMessage=folder?.errorCode==='SPACE_SWEEP_FOLDER_VERIFY_TIMEOUT'
+          ? 'Verification stopped after 30 minutes. Some accepted moves are still unconfirmed. Check the folder in Space.'
+          : folder?.httpStatus===429
+            ? 'ChatGPT rate-limited the folder check. Review the report and check the folder in Space.'
+            : 'A folder operation could not be verified. Check Space before trying again.';
+        node('folder-status').hidden=!report.fileFailuresInSpace;
+        node('folder-status').textContent=folder
+          ? `${folder.movedIds.length} filed in Space · ${folder.alreadyFiledIds.length} already there · ${folder.awaitingVerificationIds?.length ?? 0} awaiting verification. ${({CHECKING:'Checking the destination folder.',CREATING:'Creating the destination folder.',MOVING:'Moving confirmed failures.',WAITING:'Waiting before checking accepted moves again.',VERIFYING:'Checking the destination for accepted moves.',COMPLETED:'Folder moves verified.',STOPPED:'Folder moves stopped.',BLOCKED:'Folder moves blocked. Review the report.',UNCERTAIN:uncertainFolderMessage})[folder.status]}`
+          : phase==='PREVIEW' ? 'Confirmed failures from this run will be moved to Space Trimmer — Failed Trash Moves.' : '';
+        if (busy && !stopping && folder) {
+          const activity={CHECKING:'Checking the destination folder.',CREATING:'Creating the destination folder.',MOVING:'Filing confirmed failures from the reviewed list.',
+            WAITING:folderVerificationDelayMs ? `Waiting ${folderVerificationDelayMs/1000}s before checking accepted folder moves…` : 'Waiting before checking accepted folder moves…',
+            VERIFYING:'Checking the destination for accepted moves…'}[folder.status];
+          if (activity) node('status').textContent=activity;
+        }
         node('target-count').textContent=view.runMaximum.toLocaleString();
         node('phrase-label').textContent=`KEEP ${plan.settings.keepCount}`;
         node('phrase').placeholder=`KEEP ${plan.settings.keepCount}`;
@@ -684,14 +964,18 @@
       if (busy && [node('preview'),node('run')].includes(focusedBefore)) node('stop').focus({preventScroll:true});
       else if (!busy && focusedBefore===node('stop')) (phase==='PREVIEW' && !plan?.noTargets?node('agree'):plan?node('adjust'):node('preview')).focus({preventScroll:true});
     }
-    async function showError(error) { node('shell').dataset.tone='error';node('status-label').textContent='Cleanup blocked.';node('status').textContent=error?.message || 'The cleanup operation failed.';authorize(); }
-    function reset() { if (busy) return;runner?.dispose();runner=null;reviewPage=1;reviewPlanRef=null;reviewView=null;reviewKey='';node('configuration').hidden=false;node('review-heading').hidden=true;node('summary').hidden=true;node('run-progress').hidden=true;node('examples').hidden=true;node('examples-wrap').hidden=true;node('authority').hidden=true;node('agree').checked=false;node('prior').checked=false;node('phrase').value='';node('status-label').textContent='Your settings have changed.';node('status').textContent='Preview again to build a fresh cleanup plan.';visualPhase('IDLE');authorize(); }
+    async function showError(error) { node('completion-support').hidden=true;node('shell').dataset.tone='error';node('status-label').textContent='Cleanup blocked.';node('status').textContent=error?.message || 'The cleanup operation failed.';authorize(); }
+    function reset() { if (busy) return;runner?.dispose();runner=null;reviewPage=1;reviewPlanRef=null;reviewView=null;reviewKey='';for(const id of ['include-deferred','file-failures']){node(id).checked=false;node(id).disabled=false;}node('configuration').hidden=false;node('review-heading').hidden=true;node('summary').hidden=true;node('run-progress').hidden=true;node('completion-support').hidden=true;node('examples').hidden=true;node('examples-wrap').hidden=true;node('authority').hidden=true;node('agree').checked=false;node('prior').checked=false;node('phrase').value='';node('status-label').textContent='Your settings have changed.';node('status').textContent='Preview again to build a fresh cleanup plan.';visualPhase('IDLE');authorize(); }
     node('adjust').addEventListener('click',event=>{if(!event.isTrusted || busy)return;reset();node('keep').focus({preventScroll:true});});
     node('edit-limit').addEventListener('click',event=>{
       if(!event.isTrusted || busy)return;
       reset();node('run-limit-options').open=true;batchSizeInput.focus();
     });
     for (const input of settingsInputs) input.addEventListener('input',()=>{reset();updateLimitSummary();});
+    for (const id of ['include-deferred','file-failures']) node(id).addEventListener('change',event=>{
+      if(!event.isTrusted || busy || runner?.getPlan()){node(id).checked=false;return;}
+      resetConfirmation();
+    });
     for (const id of ['agree','prior','phrase']) node(id).addEventListener('input',authorize);
     for (const [id,eventName] of [['review-query','input'],['review-role','change']]) node(id).addEventListener(eventName,event=>{
       if(!event.isTrusted)return;reviewPage=1;resetConfirmation();try{renderReview();}catch(error){showError(error);}
@@ -701,7 +985,7 @@
     });
     node('export-plan').addEventListener('click',event=>{
       if(!event.isTrusted || !runner?.getPlan())return;
-      download(globalThis.LCLTSpacePolicy.exportPlan(runner.getPlan()),'chatgpt-space-frozen-plan');
+      download({...globalThis.LCLTSpacePolicy.exportPlan(runner.getPlan()),fileFailuresInSpace:runner.report().fileFailuresInSpace},'chatgpt-space-frozen-plan');
     });
     node('preview').addEventListener('click',async event=>{
       if (!event.isTrusted || busy) return;
@@ -719,11 +1003,15 @@
         const configured=policy.normalizeSettings({keepCount:Number(node('keep').value),minimumAgeDays:Number(ageValue),
           batchSize:Number(batchSizeInput.value),maxBatches:Number(maxBatchesInput.value),pauseMs:Math.round(Number(pauseInput.value)*1000)});
         const previewExclusions=new Set(preservedIds);
+        const includeDeferred=node('include-deferred').checked===true;
+        const fileFailuresInSpace=node('file-failures').checked===true;
+        node('include-deferred').checked=false;
+        node('file-failures').checked=false;
         runner?.dispose();
         reviewPage=1;reviewPlanRef=null;reviewView=null;reviewKey='';node('review-query').value='';node('review-role').value='run';
         node('summary').hidden=true;node('run-progress').hidden=true;node('examples-wrap').hidden=true;node('examples').hidden=true;node('authority').hidden=true;
         node('agree').checked=false;node('prior').checked=false;node('phrase').value='';
-        runner=createRunner({client:globalThis.LCLTSpaceAPI.createClient(),journal:extensionJournal(),settings:configured,onChange:change});
+        runner=createRunner({client:globalThis.LCLTSpaceAPI.createClient(),journal:extensionJournal(),settings:configured,includeDeferred,fileFailuresInSpace,onChange:change});
         const previewRunner=runner;
         if (globalThis.navigator?.locks?.request) {
           await navigator.locks.request(OPERATION_LOCK,{mode:'exclusive',ifAvailable:true},async lock=>{
@@ -735,7 +1023,8 @@
         node('agree').checked=false;node('prior').checked=false;node('phrase').value='';
         if (runner.previousNeedsReview()) {
           const prior=runner.previousReport();
-          node('prior-details').textContent=`Saved run ${prior.runId ?? 'without a run ID'} · ${prior.phase} · ${(prior.pendingIds?.length ?? 0).toLocaleString()} unresolved files.`;
+          const folderReview=prior.folderMoves?.pendingId || prior.folderMoves?.awaitingVerificationIds?.length || ['CREATING','UNCERTAIN'].includes(prior.folderMoves?.status);
+          node('prior-details').textContent=`Saved run ${prior.runId ?? 'without a run ID'} · ${prior.phase} · ${(prior.pendingIds?.length ?? 0).toLocaleString()} unresolved Trash results.${folderReview?' Check the unresolved folder operation in Space.':''}`;
         }
         renderReview(true);authorize();
       } catch (error) { await showError(error); }
@@ -748,10 +1037,11 @@
         await navigator.locks.request(OPERATION_LOCK,{mode:'exclusive',ifAvailable:true},async lock=>{
           if (!lock) throw new Error('Another Space cleanup is active. Stop it before starting this tab.');
           if(runner!==authorizedRunner || runner.getPlan()!==authorizedPlan || !node('agree').checked || node('phrase').value!==`KEEP ${authorizedPlan.settings.keepCount}` || (runner.previousNeedsReview() && !node('prior').checked)) throw new Error('The review changed. Confirm the current frozen plan before starting.');
-          await runner.run({acknowledgePrevious:node('prior').checked});
+          await runner.run({acknowledgePrevious:node('prior').checked,
+            acknowledgeDeferredFolderVerification:authorizedRunner.report().fileFailuresInSpace===true});
         });
       } catch (error) {
-        if (error?.code==='SPACE_SWEEP_JOURNAL_CHANGED') resetConfirmation();
+        if (['SPACE_SWEEP_JOURNAL_CHANGED','SPACE_SWEEP_DEFERRED_LIST','SPACE_SWEEP_DEFERRED_LIST_CHANGED'].includes(error?.code)) resetConfirmation();
         await showError(error);
       }
     });

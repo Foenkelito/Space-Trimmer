@@ -28,7 +28,10 @@ jobs:
           persist-credentials: false
 
       - name: Check website links and metadata
-        run: python3 tests/test_site_seo.py
+        run: |
+          python3 tests/test_site_seo.py
+          python3 tests/test_site_discovery.py
+          python3 tests/test_site_package.py
 
       - name: Validate site-only package
         run: |
@@ -50,7 +53,7 @@ jobs:
                   continue
               if path.stat().st_nlink != 1:
                   raise SystemExit(f'Hard link excluded: {relative}')
-              if path.name != '.nojekyll' and path.suffix not in allowed:
+              if path.name != '.nojekyll' and relative != Path('llms.txt') and path.suffix not in allowed:
                   raise SystemExit(f'Unexpected website file: {relative}')
               files.append(relative)
           if not (root / 'index.html').is_file() or not files:

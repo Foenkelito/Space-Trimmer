@@ -212,16 +212,7 @@
     if (options.retentionMode === 'KEEP_NEWEST' && scope !== 'all') throw new Error('Open Space → All → Your items to keep the newest files across file types.');
     if (options.retentionMode === 'AGE_DAYS' && scope !== 'documents') throw new Error('Open Space → All → Your items → Documents for the manual 7-day preview.');
     if (options.retentionMode === 'KEEP_NEWEST') {
-      await executeScript({ target: { tabId: tab.id }, files: ['space_policy.js', 'space_api.js', 'space_sweep.js'] });
-      await executeScript({
-        target: { tabId: tab.id },
-        func: (cleanupOptions) => {
-          if (!globalThis.LocalChatGPTSpaceSweep?.start) throw new Error('The Space cleanup module could not be loaded.');
-          globalThis.LocalChatGPTSpaceSweep.start(cleanupOptions);
-          return { opened: true };
-        },
-        args: [options]
-      });
+      await globalThis.LCLTSpaceShortcut.open(tab, options, executeScript);
       return;
     }
     await executeScript({ target: { tabId: tab.id }, files: ['space.js'] });

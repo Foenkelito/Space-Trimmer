@@ -20,14 +20,15 @@
       type:'file',owned:true,supported:true,sizeBytes:2048+index*31,createdAtMs:date,modifiedAtMs:date,activityAtMs:date}];
   }));
   const scopeKey='synthetic-preview-owned-files';
+  const deferredAccountKey='a'.repeat(64);
   const coverage={complete:true,canCleanAll:true,unsupportedCount:0,unsupportedRecords:[]};
   const client={
     async inventory({onProgress}={}){
       onProgress?.({uniqueFileCount:records.size,pages:13});
       const list=[...records.values()];
-      return{records:list,witness:{terminal:true,nextCursor:null,scopeKey,pages:[{requestCursor:null,nextCursor:null,terminal:true,ids:list.map(record=>record.id)}]},coverage};
+      return{records:list,witness:{terminal:true,nextCursor:null,scopeKey,pages:[{requestCursor:null,nextCursor:null,terminal:true,ids:list.map(record=>record.id)}]},coverage,deferredAccountKey};
     },
-    async refreshIds(ids){const list=ids.filter(id=>records.has(id)).map(id=>records.get(id));return{records:list,witness:{kind:'TARGETED_ID_REFRESH',complete:true,scopeKey,requestedIds:ids,observedIds:list.map(record=>record.id),missingIds:ids.filter(id=>!records.has(id))},coverage};},
+    async refreshIds(ids){const list=ids.filter(id=>records.has(id)).map(id=>records.get(id));return{records:list,witness:{kind:'TARGETED_ID_REFRESH',complete:true,scopeKey,requestedIds:ids,observedIds:list.map(record=>record.id),missingIds:ids.filter(id=>!records.has(id))},coverage,deferredAccountKey};},
     async trashBatch(list){list.forEach(record=>records.delete(record.id));return{succeededIds:list.map(record=>record.id),failedIds:[],unknownIds:[]};},
     dispose(){}
   };

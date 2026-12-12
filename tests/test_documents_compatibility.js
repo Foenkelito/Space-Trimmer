@@ -61,9 +61,10 @@ test('Space Documents is distinct from all files', () => assert.equal(ctx.LCLTSe
 const spaceInjections = [];
 const spaceWrites = [];
 let spaceStored = {};
-const spacePopup = vm.createContext({settingsApi: ctx.LCLTSettings, spacePolicy: ctx.LCLTSpacePolicy,
+const spacePopup = vm.createContext({settingsApi: ctx.LCLTSettings, LCLTSettings:ctx.LCLTSettings, spacePolicy: ctx.LCLTSpacePolicy,
   currentSpaceScope:'all', storageSet:async value=>{spaceWrites.push(value);},storageGet:async()=>spaceStored,
   executeScript: async details => { spaceInjections.push(details); }});
+vm.runInContext(fs.readFileSync(path.join(root,'extension/shortcut.js'),'utf8'),spacePopup);
 for (const name of ['normalizeSpaceSettings','spaceLaunchOptions','openSpacePanel','persistSpaceSettings','readStoredSpaceSettings']) vm.runInContext(sourceFunction(popup, name), spacePopup);
 test('Space cleanup has independent keep-newest defaults', () => assert.deepEqual(JSON.parse(JSON.stringify(spacePopup.spaceLaunchOptions('OPEN_ONLY'))),
   {retentionMode:'KEEP_NEWEST',keepCount:50,batchSize:5,pauseMs:1000,maxBatches:1,minimumAgeDays:7}));

@@ -44,6 +44,31 @@ function fixture(chrome=false){
 }
 (async()=>{
   for(const chrome of [false,true]){
+    await test('deferred list rotates independently and retains account and holds '+chrome,async()=>{
+      const {journal,db}=fixture(chrome),first='a'.repeat(64),other='b'.repeat(64);
+      const id='libfile_'+'1'.repeat(32),otherId='libfile_'+'2'.repeat(32);
+      await journal.write(report(1));
+      const deferred=journal.deferredStore;
+      await deferred.update(first,{failedIds:[id]});
+      await deferred.update(other,{failedIds:[otherId]});
+      await deferred.update(first,{holdIds:[id]});
+      assert.deepEqual(clone(await deferred.read(first)),[{id,unresolved:true}]);
+      await deferred.update(first,{releaseIds:[id]});
+      assert.deepEqual(clone(await deferred.read(first)),[{id}]);
+      await deferred.update(first,{succeededIds:[id]});
+      assert.deepEqual(clone(await deferred.read(first)),[]);
+      assert.deepEqual(clone(await deferred.read(other)),[{id:otherId}]);
+      assert.deepEqual(clone(await journal.read()),report(1));
+      assert.equal(Object.keys(db).filter(key=>key.startsWith('spaceSweepDeferred.')).length,3);
+    });
+    await test('failed deferred write preserves prior unresolved state '+chrome,async()=>{
+      const f=fixture(chrome),account='a'.repeat(64),id='libfile_'+'1'.repeat(32),deferred=f.journal.deferredStore;
+      await deferred.update(account,{failedIds:[id]});
+      await deferred.update(account,{holdIds:[id]});
+      f.failSet=true;
+      await assert.rejects(()=>deferred.update(account,{succeededIds:[id]}));
+      assert.deepEqual(clone(await deferred.read(account)),[{id,unresolved:true}]);
+    });
     await test('empty journal returns null '+chrome,async()=>{const f=fixture(chrome);assert.equal(await f.journal.read(),null);assert.equal(f.events.length,1);});
     await test('cooldowns preserve the furthest verified deadline independently of pending IDs '+chrome,async()=>{
       const f=fixture(chrome);const duration=1000;

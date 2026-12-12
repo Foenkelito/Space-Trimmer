@@ -22,9 +22,18 @@ class PopupParser(HTMLParser):
         self.tab_targets: list[str] = []
         self.tab_panels: list[str] = []
         self.elements: dict[str, dict[str, str | None]] = {}
+        self.about_links: list[dict[str, str | None]] = []
+        self.section_depth = 0
+        self.about_section_depth: int | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag == "section":
+            self.section_depth += 1
+            if values.get("id") == "panel-diagnostics":
+                self.about_section_depth = self.section_depth
+        if tag == "a" and self.about_section_depth is not None:
+            self.about_links.append(values)
         if values.get("id"):
             self.ids.append(str(values["id"]))
             self.elements[str(values["id"])] = values
@@ -40,16 +49,32 @@ class PopupParser(HTMLParser):
         if text:
             self.text.append(text)
 
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "section":
+            if self.section_depth == self.about_section_depth:
+                self.about_section_depth = None
+            self.section_depth -= 1
+
 
 parser = PopupParser()
 parser.feed(HTML)
 
 assert len(parser.ids) == len(set(parser.ids)), "popup element IDs must be unique"
-assert parser.scripts == ["popup-bootstrap.js", "settings.js", "space_policy.js", "popup.js"], parser.scripts
+assert parser.scripts == ["popup-bootstrap.js", "settings.js", "space_policy.js", "shortcut.js", "popup.js"], parser.scripts
 assert parser.tab_targets == ["run", "settings", "diagnostics"], parser.tab_targets
 assert sorted(parser.tab_panels) == ["diagnostics", "run", "settings"], parser.tab_panels
 assert "Space Trimmer" in parser.text, "static title must exist before JavaScript runs"
 assert "About Space Trimmer" in parser.text, "static diagnostics panel must exist"
+assert len(parser.about_links) == 3
+assert {link["href"] for link in parser.about_links} == {
+    "https://foenkelito.github.io/Space-Trimmer/",
+    "https://github.com/Foenkelito/Space-Trimmer",
+    "https://ko-fi.com/foenkelito",
+}
+for link in parser.about_links:
+    assert set(link) == {"href", "target", "rel"}, "About links must be static and have no handlers or tracking attributes"
+    assert link["target"] == "_blank"
+    assert set(str(link["rel"]).split()) == {"noopener", "noreferrer"}
 assert "Loading Space Trimmer… If this message remains, open About." in parser.text
 assert 'data-popup-state="loading"' in HTML
 assert 'role="tablist"' in HTML

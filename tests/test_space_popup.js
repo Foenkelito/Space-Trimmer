@@ -41,6 +41,7 @@ async function initialize(url,options={}) {
   });
   vm.runInContext(source('settings.js'),context);
   vm.runInContext(source('space_policy.js'),context);
+  vm.runInContext(source('shortcut.js'),context);
   vm.runInContext(source('popup.js'),context);
   await completed;
   const click=async(id,trusted=true)=>{

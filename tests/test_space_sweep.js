@@ -6,8 +6,29 @@ const vm=require('node:vm');
 const id=n=>'libfile_'+n.toString(16).padStart(32,'0');
 const scope='fixture-owned-files';
 const stamp=Date.parse('2026-10-26T00:00:00Z');
+const dayMs=86400000;
+const accountA='a'.repeat(64),accountB='b'.repeat(64);
+const failureFolderId='libdir_'+'c'.repeat(32);
 let cases=0;
 function plain(value){return JSON.parse(JSON.stringify(value));}
+function deferredMemory(initial={}) {
+  const accounts=new Map(Object.entries(initial).map(([key,records])=>[key,new Map(records.map(record=>[record.id,{...record}]))]));
+  const reads=[],updates=[];
+  const snapshot=key=>[...(accounts.get(key)?.values() || [])].map(record=>({...record})).sort((a,b)=>a.id.localeCompare(b.id));
+  return {
+    reads,updates,snapshot,
+    async read(key){reads.push(key);return snapshot(key);},
+    async update(key,{failedIds=[],succeededIds=[],holdIds=[],releaseIds=[]}) {
+      updates.push({accountKey:key,failedIds:[...failedIds],succeededIds:[...succeededIds],holdIds:[...holdIds],releaseIds:[...releaseIds]});
+      const records=new Map(accounts.get(key) || []);
+      for(const identity of holdIds)if(records.has(identity))records.set(identity,{id:identity,unresolved:true});
+      for(const identity of releaseIds)if(records.has(identity))records.set(identity,{id:identity});
+      for(const identity of failedIds)records.set(identity,{id:identity});
+      for(const identity of succeededIds)records.delete(identity);
+      accounts.set(key,records);return snapshot(key);
+    }
+  };
+}
 function omitRefreshIds(result,missingIds){
   const missing=new Set(missingIds);
   result.records=result.records.filter(record=>!missing.has(record.id));
@@ -18,21 +39,23 @@ function omitRefreshIds(result,missingIds){
 function file(n,changes={}) {return {id:id(n),name:`file ${n}`,type:'file',owned:true,supported:true,sizeBytes:100,
   createdAtMs:stamp-(100-n)*86400000,modifiedAtMs:null,activityAtMs:stamp-(100-n)*86400000,...changes};}
 function fixture(options={}) {
-  let stored=options.previous || null,mutations=0,refreshes=0,inventories=0,writes=0,reads=0,scopeOK=true;
+  let stored=options.previous || null,mutations=0,refreshes=0,inventories=0,writes=0,reads=0,folderFinds=0,folderVerifications=0,scopeOK=true;
   const active=new Map((options.files || Array.from({length:12},(_,n)=>file(n+1))).map(record=>[record.id,record]));
-  const logs=[],events=[],waits=[],cooldownStore=options.cooldownStore || {value:null};
+  const logs=[],events=[],waits=[],folderCalls=[],cooldownStore=options.cooldownStore || {value:null};
+  let folderLocation=options.failureFolderId===undefined?failureFolderId:options.failureFolderId;
+  const accountKey=options.accountKey || accountA,deferredStore=options.deferredStore || deferredMemory();
   const ctx=vm.createContext({URL,Date,AbortController,setTimeout:options.setTimeout || setTimeout,clearTimeout:options.clearTimeout || clearTimeout,crypto:{randomUUID:()=>`run-${mutations}`},location:{href:'https://chatgpt.com/space?tab=all'}});
   for(const name of ['space_policy.js','space_sweep.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../extension',name),'utf8'),ctx);
   const client={
     async inventory({onProgress}={}) {
       inventories++;await options.onInventory?.({active,inventories});
       const records=[...active.values()];onProgress?.({pages:1,uniqueFileCount:records.length});
-      return {records,witness:{terminal:true,nextCursor:null,scopeKey:scope,pages:[{requestCursor:null,nextCursor:null,terminal:true,ids:records.map(r=>r.id)}]},coverage:{complete:true,canCleanAll:options.unsupported!==true}};
+      return {records,deferredAccountKey:accountKey,witness:{terminal:true,nextCursor:null,scopeKey:scope,pages:[{requestCursor:null,nextCursor:null,terminal:true,ids:records.map(r=>r.id)}]},coverage:{complete:true,canCleanAll:options.unsupported!==true}};
     },
     async refreshIds(ids,{signal}={}) {
       refreshes++;await options.onRefresh?.({active,ids,refreshes,signal});
       const records=ids.filter(value=>active.has(value)).map(value=>active.get(value));
-      const result={records,witness:{kind:'TARGETED_ID_REFRESH',complete:true,scopeKey:scope,requestedIds:ids,
+      const result={records,deferredAccountKey:accountKey,witness:{kind:'TARGETED_ID_REFRESH',complete:true,scopeKey:scope,requestedIds:ids,
         observedIds:records.map(r=>r.id),missingIds:ids.filter(value=>!active.has(value))},coverage:{complete:true,canCleanAll:true}};
       return options.refreshResult ? options.refreshResult({result,refreshes,ids}) : result;
     },
@@ -43,21 +66,52 @@ function fixture(options={}) {
       if(custom)return custom;
       records.forEach(record=>active.delete(record.id));
       return {succeededIds:records.map(r=>r.id),failedIds:[],unknownIds:[]};
+    },
+    async findFailureFolder() {
+      folderFinds++;
+      folderCalls.push({kind:'find'});
+      const custom=await options.onFolderFind?.({active,runner,deferredStore,accountKey,finds:folderFinds});
+      return custom===undefined?folderLocation:custom;
+    },
+    async createFailureFolder() {
+      folderCalls.push({kind:'create'});
+      const custom=await options.onFolderCreate?.({active,runner,deferredStore,accountKey});
+      folderLocation=custom===undefined?(options.createdFolderId===undefined?failureFolderId:options.createdFolderId):custom;
+      return folderLocation;
+    },
+    async moveFailedFile(record,moveOptions={}) {
+      folderCalls.push({kind:'move',id:record.id});
+      assert((await deferredStore.read(accountKey)).some(entry=>entry.id===record.id),'known failure must be captured before filing');
+      assert.equal(stored.folderMoves?.pendingId,record.id,'exact folder Move must be durably pending before mutation');
+      assert(!runner.getPlan().protectedIds.includes(record.id));
+      const outcome=await options.onFolderMove?.({record,active,runner,deferredStore,accountKey,moveOptions}) ?? 'moved';
+      if(outcome==='moved')active.set(record.id,{...active.get(record.id),directoryId:folderLocation});
+      return outcome;
+    },
+    async verifyAcceptedFolderMoves(records,{signal}={}) {
+      const ids=records.map(record=>record.id);
+      folderVerifications++;folderCalls.push({kind:'verify',ids:plain(ids)});
+      assert.deepEqual(plain(ids),stored.folderMoves.awaitingVerificationIds,'only durably queued Moves may be checked');
+      assert.equal(stored.folderMoves.pendingId,null,'verification must not create another mutation intent');
+      const verified=await options.onFolderVerify?.({ids,signal,checks:folderVerifications,active,runner}) ?? ids;
+      for (const id of verified) if (ids.includes(id)) active.set(id,{...active.get(id),directoryId:folderLocation});
+      return verified;
     },dispose(){}
   };
   const journal={
     async readCooldown(){return cooldownStore.value;},
     async writeCooldown(value){if(options.failCooldownWrite)throw Error('cooldown write failed');cooldownStore.value=plain(value);return cooldownStore.value;},
     async read(){reads++;await options.onJournalRead?.({reads,runner});return stored;},async write(value){writes++;if(options.failWrite?.({value,writes}))throw Error('storage failed');await options.onJournalWrite?.({value,writes,runner});stored=plain(value);logs.push(stored);}};
-  const runner=ctx.LocalChatGPTSpaceSweep.createRunner({client,journal,settings:{keepCount:3,batchSize:2,pauseMs:0,...options.settings},now:options.now || (()=>stamp),idFactory:()=> 'fixture-run',
-    assertScope:()=>{if(!scopeOK)throw Error('scope changed');},onChange:event=>{events.push(event);options.onChange?.({event,runner});},wait:async ms=>{waits.push(ms);await options.onWait?.({ms,runner,active});}});
-  return {runner,active,logs,events,waits,api:ctx.LocalChatGPTSpaceSweep,get mutations(){return mutations;},get refreshes(){return refreshes;},get inventories(){return inventories;},get stored(){return stored;},setScope:value=>{scopeOK=value;}};
+  const runner=ctx.LocalChatGPTSpaceSweep.createRunner({client,journal,deferredStore,includeDeferred:options.includeDeferred ?? false,fileFailuresInSpace:options.fileFailuresInSpace ?? false,settings:{keepCount:3,batchSize:2,pauseMs:0,...options.settings},now:options.now || (()=>stamp),idFactory:()=> 'fixture-run',
+    assertScope:()=>{if(!scopeOK)throw Error('scope changed');},onChange:event=>{events.push(event);options.onChange?.({event,runner});},wait:async (ms,signal)=>{waits.push(ms);await options.onWait?.({ms,signal,runner,active});}});
+  return {runner,active,logs,events,waits,folderCalls,accountKey,deferredStore,api:ctx.LocalChatGPTSpaceSweep,get mutations(){return mutations;},get refreshes(){return refreshes;},get inventories(){return inventories;},get stored(){return stored;},setScope:value=>{scopeOK=value;}};
 }
 async function test(name,callback){try{await callback();cases++;}catch(error){error.message=`${name}: ${error.message}`;throw error;}}
 (async()=>{
   await test('preview reads all files without mutation or a saved execution authority',async()=>{
     const f=fixture();const plan=await f.runner.preview();assert.equal(plan.inventoryCount,12);assert.equal(plan.targets.length,9);
     assert.equal(f.mutations,0);assert.equal(f.logs.length,0);assert.equal(f.runner.report().resumeAuthority,false);
+    assert.deepEqual(f.folderCalls,[]);
   });
   const cooldown={retryAfterMs:60000,notBeforeMs:stamp+60000,source:'DELTA_SECONDS'};
   const tooManyRequests=rate=>Object.assign(new Error('HTTP 429'),{code:'SPACE_API_HTTP',status:429,cooldown:rate});
@@ -404,6 +458,413 @@ async function test(name,callback){try{await callback();cases++;}catch(error){er
     await f.runner.preview();const result=await f.runner.run();
     assert.equal(f.mutations,5);assert.equal(result.phase,'RECONCILIATION_REQUIRED');assert.equal(result.completionVerified,false);
     assert(result.verification.protectedActivityRegressions.includes(id(12)));
+  });
+  await test('a verified active failure is remembered without a second Trash attempt',async()=>{
+    const deferredStore=deferredMemory();
+    const f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]})});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(f.mutations,1);assert.equal(result.failureRecheck.status,'CONFIRMED_ACTIVE');
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert.deepEqual(plain(result.pendingIds),[]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('ordinary previews exclude remembered failures without removing them from inventory or ranking',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)}]});
+    const f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1}});
+    const plan=await f.runner.preview();
+    assert.equal(plan.inventoryCount,12);assert(plan.inventoryRecords.some(record=>record.id===id(1)));
+    assert.deepEqual(plain(plan.protectedIds),[id(12),id(11),id(10)]);
+    assert(!plan.targetIds.includes(id(1)));assert(!plan.runTargetIds.includes(id(1)));
+    assert.equal(f.mutations,0);assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('explicit failed-file retry admits a known failure immediately and success removes it',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)}]});
+    const f=fixture({deferredStore,includeDeferred:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:()=>{assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);}});
+    const plan=await f.runner.preview();assert.deepEqual(plain(plan.runTargetIds),[id(1)]);
+    const result=await f.runner.run();assert.deepEqual(plain(result.succeededIds),[id(1)]);
+    assert.equal(f.mutations,1);assert.deepEqual(deferredStore.snapshot(accountA),[]);
+  });
+  await test('a later ordinary successful run preserves an older remembered failure',async()=>{
+    const entry={id:id(1)},deferredStore=deferredMemory({[accountA]:[entry]});
+    const f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1}});
+    const plan=await f.runner.preview();assert.deepEqual(plain(plan.runTargetIds),[id(2)]);
+    const result=await f.runner.run();assert.deepEqual(plain(result.succeededIds),[id(2)]);
+    assert(f.active.has(id(1)));assert.deepEqual(deferredStore.snapshot(accountA),[entry]);
+  });
+  await test('another confirmed-active failed retry clears its hold but is never resent in the same run',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)}]});
+    const f=fixture({deferredStore,includeDeferred:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>{
+        assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);
+        return {succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]};
+      }});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(f.mutations,1);assert.deepEqual(plain(result.failedIds),[id(1)]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('explicit failed-file retry never overrides newest-file or recent-activity protection',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)},{id:id(3)}]});
+    const f=fixture({deferredStore,includeDeferred:true,
+      files:[file(1,{activityAtMs:stamp-dayMs}),file(2,{activityAtMs:stamp-1000}),file(3,{activityAtMs:stamp}),file(4)],
+      settings:{keepCount:1,minimumAgeDays:7,batchSize:1,maxBatches:1}});
+    const plan=await f.runner.preview();
+    assert.deepEqual(plain(plan.protectedIds),[id(3)]);assert(plan.ageProtectedIds.includes(id(1)));
+    assert.deepEqual(plain(plan.runTargetIds),[id(4)]);
+    const result=await f.runner.run();assert.deepEqual(plain(result.succeededIds),[id(4)]);
+    assert(f.active.has(id(1)));assert(f.active.has(id(3)));assert.equal(deferredStore.snapshot(accountA).length,2);
+  });
+  await test('deferred identities and successful removal are isolated by authenticated account key',async()=>{
+    const entry={id:id(1)},deferredStore=deferredMemory({[accountA]:[entry]});
+    const other=fixture({deferredStore,accountKey:accountB,settings:{batchSize:1,maxBatches:1}});
+    assert.deepEqual(plain((await other.runner.preview()).runTargetIds),[id(1)]);
+    await other.runner.run();assert.deepEqual(deferredStore.snapshot(accountA),[entry]);
+    assert.deepEqual(deferredStore.snapshot(accountB),[]);
+    const original=fixture({deferredStore,accountKey:accountA,settings:{batchSize:1,maxBatches:1}});
+    assert.deepEqual(plain((await original.runner.preview()).runTargetIds),[id(2)]);
+    assert(deferredStore.reads.includes(accountA));assert(deferredStore.reads.includes(accountB));
+  });
+  await test('a deferred-list change after preview cannot silently change Start authority',async()=>{
+    const deferredStore=deferredMemory(),f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1}});
+    assert.deepEqual(plain((await f.runner.preview()).runTargetIds),[id(1)]);
+    await deferredStore.update(accountA,{failedIds:[id(1)]});
+    await assert.rejects(()=>f.runner.run());assert.equal(f.mutations,0);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('an unknown mutation result is never remembered as a confirmed active failure',async()=>{
+    const deferredStore=deferredMemory(),f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:[],unknownIds:records.map(record=>record.id)})});
+    await f.runner.preview();const result=await f.runner.run();assert.equal(result.phase,'UNKNOWN');
+    assert.deepEqual(plain(result.pendingIds),[id(1)]);assert.deepEqual(plain(result.failedIds),[]);
+    assert.equal(f.mutations,1);assert.deepEqual(deferredStore.snapshot(accountA),[]);
+  });
+  await test('only the confirmed-active portion of a mixed unknown receipt enters the deferred list',async()=>{
+    const deferredStore=deferredMemory(),f=fixture({deferredStore,settings:{batchSize:2,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:[records[0].id],unknownIds:[records[1].id]})});
+    await f.runner.preview();const result=await f.runner.run();assert.equal(result.phase,'UNKNOWN');
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert.deepEqual(plain(result.pendingIds),[id(2)]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('a rate-limited mutation never remembers unresolved false receipts as deferred failures',async()=>{
+    const deferredStore=deferredMemory(),f=fixture({deferredStore,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[],halted:true,httpStatus:429,cooldown})});
+    await f.runner.preview();const result=await f.runner.run();assert.equal(result.phase,'UNKNOWN');
+    assert.equal(result.errorCode,'SPACE_API_RATE_LIMIT');assert.equal(f.refreshes,1);assert.equal(f.mutations,1);
+    assert.deepEqual(plain(result.failedIds),[]);assert.deepEqual(plain(result.pendingIds),[id(1)]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[]);
+  });
+  await test('an uncertain opted-in retry stays withheld with the checkbox enabled on a later acknowledged preview',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)}]});
+    const uncertain=fixture({deferredStore,includeDeferred:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>{
+        assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);
+        return {succeededIds:[],failedIds:[],unknownIds:records.map(record=>record.id)};
+      }});
+    await uncertain.runner.preview();const previous=await uncertain.runner.run();
+    assert.equal(previous.phase,'UNKNOWN');assert.deepEqual(plain(previous.pendingIds),[id(1)]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);
+    const fresh=fixture({deferredStore,includeDeferred:true,previous,settings:{batchSize:1,maxBatches:1}});
+    const plan=await fresh.runner.preview();assert.deepEqual(plain(plan.runTargetIds),[id(2)]);
+    assert(!plan.runTargetIds.includes(id(1)));assert.equal(fresh.runner.previousNeedsReview(),true);
+    const result=await fresh.runner.run({acknowledgePrevious:true});
+    assert.deepEqual(plain(result.succeededIds),[id(2)]);assert.equal(fresh.mutations,1);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);
+  });
+  await test('a definite unattempted opted-in retry releases its hold without erasing the known failure',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(1)}]});
+    const stopped=fixture({deferredStore,includeDeferred:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>{
+        assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1),unresolved:true}]);
+        return {succeededIds:[],failedIds:[],unknownIds:[],notAttemptedIds:records.map(record=>record.id),stopped:true,halted:true};
+      }});
+    await stopped.runner.preview();const result=await stopped.runner.run();assert.equal(result.phase,'STOPPED');
+    assert.deepEqual(plain(result.notAttemptedIds),[id(1)]);assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)}]);
+    const fresh=fixture({deferredStore,includeDeferred:true,settings:{batchSize:1,maxBatches:1}});
+    assert.deepEqual(plain((await fresh.runner.preview()).runTargetIds),[id(1)]);assert.equal(fresh.mutations,0);
+  });
+  await test('native failure-folder filing is off by default even after a confirmed active failure',async()=>{
+    const f=fixture({settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]})});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert.equal(result.folderMoves,null);
+    assert.deepEqual(f.folderCalls,[]);assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('opted-in folder read failure during preview blocks before any Trash or folder mutation',async()=>{
+    const f=fixture({fileFailuresInSpace:true,onFolderFind:({runner})=>{
+      assert.equal(runner.report().phase,'SCANNING');
+      throw Object.assign(Error('unverified preview folder'),{code:'SPACE_API_FAILURE_FOLDER'});
+    }});
+    const before=plain([...f.active.values()]);
+    await assert.rejects(()=>f.runner.preview(),{code:'SPACE_API_FAILURE_FOLDER'});
+    assert.equal(f.runner.report().phase,'BLOCKED');assert.equal(f.runner.report().errorCode,'SPACE_API_FAILURE_FOLDER');
+    assert.equal(f.runner.getPlan(),null);
+    assert.equal(f.events.some(event=>event.phase==='PREVIEW'),false);assert.equal(f.mutations,0);assert.equal(f.refreshes,0);
+    assert.deepEqual(f.folderCalls,[{kind:'find'}]);assert.deepEqual(plain([...f.active.values()]),before);assert.equal(f.logs.length,0);
+    await assert.rejects(()=>f.runner.run());assert.equal(f.mutations,0);assert.deepEqual(f.folderCalls,[{kind:'find'}]);
+  });
+  await test('opted-in filing moves only this-run confirmed failures and never changes Trash receipts or the old queue',async()=>{
+    const deferredStore=deferredMemory({[accountA]:[{id:id(2)}]}),files=Array.from({length:12},(_,n)=>file(n+1));
+    files[0]={...files[0],baselineMarker:'authorized-baseline'};
+    const f=fixture({files,deferredStore,fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+      onTrash:({active,records})=>{active.delete(records[1].id);return {succeededIds:[records[1].id],failedIds:[records[0].id],unknownIds:[]};},
+      onFolderMove:({record})=>{assert.equal(record.baselineMarker,'authorized-baseline');}});
+    assert.deepEqual(plain((await f.runner.preview()).runTargetIds),[id(1),id(3)]);
+    const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'},{kind:'move',id:id(1)}]);
+    assert.equal(result.phase,'BATCH_LIMIT');assert.equal(result.folderMoves.status,'COMPLETED');
+    assert.deepEqual(plain(result.folderMoves.movedIds),[id(1)]);assert.deepEqual(plain(result.folderMoves.alreadyFiledIds),[]);
+    assert.equal(result.folderMoves.pendingId,null);assert.equal(result.folderMoves.errorCode,null);
+    assert.deepEqual(plain(result.succeededIds),[id(3)]);assert.deepEqual(plain(result.failedIds),[id(1)]);
+    assert.deepEqual(plain(result.lastReceipt.succeededIds),[id(3)]);assert.deepEqual(plain(result.lastReceipt.failedIds),[id(1)]);
+    assert.deepEqual(deferredStore.snapshot(accountA),[{id:id(1)},{id:id(2)}]);
+    assert.equal(f.active.get(id(1)).directoryId,failureFolderId);assert(f.active.has(id(2)));
+    assert.equal(result.nativeRequests,1);assert.equal(f.mutations,1);
+  });
+  await test('opted-in filing creates the dedicated folder only after a verified absent result',async()=>{
+    const f=fixture({fileFailuresInSpace:true,failureFolderId:null,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]})});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'},{kind:'create'},{kind:'move',id:id(1)}]);
+    assert.equal(result.folderMoves.status,'COMPLETED');assert.equal(result.folderMoves.folderId,failureFolderId);
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('a successful Trash run performs only its opted-in read-only folder preflight',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(plain(result.succeededIds),[id(1)]);assert.equal(result.folderMoves,null);assert.deepEqual(f.folderCalls,[{kind:'find'}]);
+  });
+  await test('a confirmed failed file gaining activity protection is never filed',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      onRefresh:({active,refreshes})=>{if(refreshes===2)active.set(id(1),file(1,{activityAtMs:stamp+100}));}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert(result.additionalProtectedIds.includes(id(1)));
+    assert.equal(result.folderMoves,null);assert.deepEqual(f.folderCalls,[{kind:'find'}]);
+  });
+  await test('an unresolved Trash run never files even its confirmed-active failed portion',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:[records[0].id],unknownIds:[records[1].id]})});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(result.phase,'UNKNOWN');assert.deepEqual(plain(result.failedIds),[id(1)]);assert.deepEqual(plain(result.pendingIds),[id(2)]);
+    assert.equal(result.folderMoves,null);assert.deepEqual(f.folderCalls,[{kind:'find'}]);
+  });
+  await test('already-filed evidence is separate from moved files and confirmed Trash successes',async()=>{
+    const files=Array.from({length:12},(_,n)=>file(n+1));files[0]={...files[0],directoryId:failureFolderId};
+    const f=fixture({files,fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),onFolderMove:()=> 'already-in-folder'});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(result.folderMoves.status,'COMPLETED');assert.deepEqual(plain(result.folderMoves.movedIds),[]);
+    assert.deepEqual(plain(result.folderMoves.alreadyFiledIds),[id(1)]);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.deepEqual(plain(result.failedIds),[id(1)]);assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  await test('Stop while checking a folder prevents its creation and all file moves',async()=>{
+    const f=fixture({fileFailuresInSpace:true,failureFolderId:null,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),onFolderFind:({runner,finds})=>{if(finds>1)runner.stop();}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'}]);assert.equal(result.folderMoves.status,'STOPPED');
+    assert.equal(result.folderMoves.pendingId,null);assert.deepEqual(plain(result.failedIds),[id(1)]);
+  });
+  await test('Stop during an issued folder move records it once and prevents the next move',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),onFolderMove:({runner})=>{runner.stop();}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'},{kind:'move',id:id(1)}]);assert.equal(result.folderMoves.status,'STOPPED');
+    assert.deepEqual(plain(result.folderMoves.movedIds),[id(1)]);assert.equal(result.folderMoves.pendingId,null);
+    assert.deepEqual(plain(result.failedIds),[id(1),id(2)]);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)},{id:id(2)}]);
+  });
+  await test('an unverified folder blocks filing without altering the settled Trash result',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      onFolderFind:({finds})=>{if(finds>1)throw Object.assign(Error('unverified folder'),{code:'SPACE_API_FAILURE_FOLDER'});}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'}]);assert.equal(result.folderMoves.status,'BLOCKED');
+    assert.equal(result.folderMoves.pendingId,null);assert.equal(result.folderMoves.errorCode,'SPACE_API_FAILURE_FOLDER');
+    assert.equal(result.errorCode,null);assert.deepEqual(plain(result.failedIds),[id(1)]);
+    assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  for(const uncertain of [false,true])await test('folder Move '+(uncertain?'post-dispatch uncertainty retains pending identity':'pre-dispatch rejection clears pending identity'),async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      onFolderMove:()=>{throw Object.assign(Error('folder result unavailable'),{code:'SPACE_API_FOLDER_MOVE',folderMoveUncertain:uncertain});}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'},{kind:'move',id:id(1)}]);
+    assert.equal(result.folderMoves.status,uncertain?'UNCERTAIN':'BLOCKED');assert.equal(result.folderMoves.pendingId,uncertain?id(1):null);
+    assert.equal(result.folderMoves.errorCode,'SPACE_API_FOLDER_MOVE');assert.deepEqual(plain(result.folderMoves.movedIds),[]);
+    assert.deepEqual(plain(result.failedIds),[id(1),id(2)]);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)},{id:id(2)}]);
+  });
+  for(const stage of ['PATCH','POST_MOVE_AUTH','FILE_DETAIL','NODE_DETAIL','LOCATION_VALIDATION'])await test('folder report preserves safe diagnosis without continuing after '+stage,async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      onFolderMove:()=>{throw Object.assign(Error('Private synthetic response must not be copied'),{
+        code:'SPACE_API_HTTP',folderMoveUncertain:true,failureStage:stage,httpStatus:404,receiptConfirmed:stage!=='PATCH',rawResponse:'never include this'});}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(result.folderMoves.failureStage,stage);assert.equal(result.folderMoves.httpStatus,404);
+    assert.equal(result.folderMoves.receiptConfirmed,stage!=='PATCH');assert.equal(result.folderMoves.status,'UNCERTAIN');
+    assert.equal(result.folderMoves.pendingId,id(1));assert.deepEqual(plain(result.folderMoves.movedIds),[]);
+    assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,1);assert.deepEqual(plain(f.stored),plain(result));
+    assert(!JSON.stringify(result).includes('Private synthetic'));assert(!JSON.stringify(result).includes('rawResponse'));
+  });
+  for(const value of [0,99,600,'403',null])await test('folder report strips unknown stage and invalid numeric diagnosis '+value,async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      onFolderMove:()=>{throw Object.assign(Error('Private synthetic data'),{
+        code:'SPACE_API_HTTP',folderMoveUncertain:true,failureStage:'PRIVATE_UNRECOGNIZED_STAGE',httpStatus:value,receiptConfirmed:'true'});}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(result.folderMoves.failureStage,null);assert.equal(result.folderMoves.httpStatus,null);assert.equal(result.folderMoves.receiptConfirmed,false);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.pendingId,id(1));assert(!JSON.stringify(result).includes('PRIVATE_UNRECOGNIZED_STAGE'));
+  });
+  await test('an unverified pending folder journal prevents the native file move',async()=>{
+    const f=fixture({fileFailuresInSpace:true,settings:{batchSize:1,maxBatches:1},
+      onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),
+      failWrite:({value})=>value.folderMoves?.pendingId===id(1)});
+    await f.runner.preview();await assert.rejects(()=>f.runner.run());
+    assert.deepEqual(f.folderCalls,[{kind:'find'},{kind:'find'}]);assert.equal(f.runner.report().phase,'JOURNAL_FAILED');
+    assert.deepEqual(plain(f.runner.report().failedIds),[id(1)]);assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)}]);
+  });
+  const filingFixture=changes=>fixture({fileFailuresInSpace:true,settings:{batchSize:2,maxBatches:1},
+    onTrash:({records})=>({succeededIds:[],failedIds:records.map(record=>record.id),unknownIds:[]}),...changes});
+  const filingAck={acknowledgeDeferredFolderVerification:true};
+  await test('folder verification deferral requires a separate current-run authorization',async()=>{
+    const f=filingFixture({onFolderMove:({moveOptions})=>{assert.equal(moveOptions.deferVerification,false);return 'accepted';}});
+    await f.runner.preview();const result=await f.runner.run();
+    assert.equal(result.folderVerificationAcknowledged,false);assert.equal(result.folderMoves.status,'UNCERTAIN');
+    assert.equal(result.folderMoves.pendingId,id(1));assert.equal(result.folderMoves.errorCode,'SPACE_SWEEP_FOLDER_VERIFY_ACK');
+    assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,1);assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,0);
+  });
+  await test('accepted Moves are durably queued before continuing and verified together without resending',async()=>{
+    let f;
+    f=filingFixture({onFolderMove:({record,moveOptions})=>{
+      assert.equal(moveOptions.deferVerification,true);
+      if(record.id===id(2))assert.deepEqual(f.stored.folderMoves.awaitingVerificationIds,[id(1)]);
+      return 'accepted';
+    },onFolderVerify:({ids,checks})=>checks===1?[]:ids});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'COMPLETED');assert.equal(result.folderVerificationAcknowledged,true);
+    assert.deepEqual(plain(result.folderMoves.movedIds),[id(1),id(2)]);assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[]);
+    assert.equal(result.folderMoves.verificationRounds,2);assert.equal(result.folderMoves.verificationChecks,2);
+    assert.deepEqual(f.folderCalls.filter(call=>['move','verify'].includes(call.kind)).map(call=>call.kind),['move','move','verify','verify']);
+    assert.equal(f.waits.reduce((sum,value)=>sum+value,0),1000);
+    assert(f.logs.some(value=>value.folderMoves?.pendingId===id(1) && value.folderMoves.awaitingVerificationIds.includes(id(1))));
+    assert.deepEqual(plain(result.failedIds),[id(1),id(2)]);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.deepEqual(f.deferredStore.snapshot(accountA),[{id:id(1)},{id:id(2)}]);assert.deepEqual(plain(f.stored),plain(result));
+  });
+  await test('unresolved accepted Moves use one bounded schedule and never count as verified',async()=>{
+    let elapsed=0;
+    const f=filingFixture({onFolderMove:()=> 'accepted',onFolderVerify:()=>[],now:()=>stamp+elapsed,onWait:({ms})=>{elapsed+=ms;}});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.errorCode,'SPACE_SWEEP_FOLDER_VERIFY_TIMEOUT');
+    assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1),id(2)]);assert.deepEqual(plain(result.folderMoves.movedIds),[]);
+    assert.equal(result.folderMoves.pendingId,null);assert.equal(result.folderMoves.receiptConfirmed,true);
+    assert(result.folderMoves.verificationRounds>7);assert.equal(result.folderMoves.verificationChecks,result.folderMoves.verificationRounds);
+    assert.equal(elapsed,30*60*1000);assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,2);
+  });
+  await test('all 26 accepted Moves update the saved and current reports when Space exposes them after the old deadline',async()=>{
+    let elapsed=0;
+    const expected=Array.from({length:26},(_,index)=>id(index+1));
+    const earlier=new Set(expected.slice(0,7));
+    const f=filingFixture({files:Array.from({length:32},(_,index)=>file(index+1)),settings:{batchSize:26,maxBatches:1},
+      now:()=>stamp+elapsed,onWait:({ms})=>{elapsed+=ms;},onFolderMove:()=> 'accepted',
+      onFolderVerify:({ids})=>elapsed>=11*60*1000?ids:elapsed>=8*60*1000?ids.filter(id=>earlier.has(id)):[]});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert(f.logs.some(value=>Date.parse(value.updatedAt)>=stamp+180000 &&
+      value.folderMoves?.status==='VERIFYING' && value.folderMoves.awaitingVerificationIds.length===26));
+    assert(f.logs.some(value=>value.folderMoves?.status==='VERIFYING' && value.folderMoves.movedIds.length===7 &&
+      value.folderMoves.awaitingVerificationIds.length===19));
+    assert.deepEqual(plain(result.folderMoves.movedIds),expected);assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[]);
+    assert.equal(result.folderMoves.status,'COMPLETED');assert.equal(result.folderMoves.errorCode,null);
+    assert.equal(result.folderMoves.pendingId,null);assert.equal(result.folderMoves.receiptConfirmed,true);
+    assert.deepEqual(f.folderCalls.filter(call=>call.kind==='move').map(call=>call.id),expected);
+    assert.deepEqual(f.folderCalls.at(-1).ids,expected.slice(7),'a verified ID should no longer need checking');
+    assert.deepEqual(plain(result.failedIds),expected);assert.deepEqual(plain(result.succeededIds),[]);
+    assert.equal(f.mutations,2,'only the two original native Trash requests');
+    assert.deepEqual(plain(f.events.at(-1).report),plain(result));assert.deepEqual(f.stored,plain(result));
+  });
+  await test('transient read errors retry verification without sending more mutations',async()=>{
+    const f=filingFixture({onFolderMove:()=> 'accepted',onFolderVerify:({ids,checks})=>{
+      if(checks===1)throw Object.assign(Error('offline'),{code:'SPACE_API_NETWORK'});
+      return ids;
+    }});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'COMPLETED');assert.equal(result.folderMoves.verificationChecks,2);
+    assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,2);
+  });
+  for(const ids of [[id(1),id(1)],[id(3)]])await test('out-of-queue or duplicated verification results are rejected',async()=>{
+    const f=filingFixture({onFolderMove:()=> 'accepted',onFolderVerify:()=>ids});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.errorCode,'SPACE_SWEEP_FOLDER_VERIFY_RESULT');
+    assert.deepEqual(plain(result.folderMoves.movedIds),[]);assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1),id(2)]);
+  });
+  for(const clearPending of [false,true])await test('failed accepted-result journal '+(clearPending?'clear':'queue')+' prevents another Move',async()=>{
+    const f=filingFixture({onFolderMove:()=> 'accepted',failWrite:({value})=>
+      value.folderMoves?.awaitingVerificationIds?.includes(id(1)) && (value.folderMoves.pendingId===null)===clearPending});
+    await f.runner.preview();await assert.rejects(()=>f.runner.run(filingAck));
+    assert.equal(f.runner.report().phase,'JOURNAL_FAILED');assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,1);
+    assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,0);
+    if(clearPending){assert.equal(f.stored.folderMoves.pendingId,id(1));assert.deepEqual(f.stored.folderMoves.awaitingVerificationIds,[id(1)]);}
+    else assert.equal(f.stored.folderMoves.pendingId,id(1));
+  });
+  await test('an uncertain later Move preserves both its pending intent and earlier accepted IDs',async()=>{
+    const f=filingFixture({onFolderMove:({record})=>{
+      if(record.id===id(1))return 'accepted';
+      throw Object.assign(Error('rejected dispatch'),{code:'SPACE_API_HTTP',status:403,folderMoveUncertain:true,
+        failureStage:'PATCH',receiptConfirmed:false});
+    }});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.pendingId,id(2));
+    assert.equal(result.folderMoves.receiptConfirmed,false);assert.equal(result.folderMoves.httpStatus,403);
+    assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1)]);assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,0);
+  });
+  await test('Stop after an accepted Move journals it but sends no next Move or verification request',async()=>{
+    const f=filingFixture({onFolderMove:({runner})=>{runner.stop();return 'accepted';}});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.pendingId,null);
+    assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1)]);assert.equal(result.folderMoves.errorCode,'SPACE_SWEEP_STOPPED');
+    assert.equal(f.folderCalls.filter(call=>call.kind==='move').length,1);assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,0);
+  });
+  await test('Stop during the shared verification wait is responsive and retains every accepted ID',async()=>{
+    const f=filingFixture({onFolderMove:()=> 'accepted',onFolderVerify:()=>[],onWait:({runner,signal})=>{
+      runner.stop();assert.equal(signal.aborted,true);
+    }});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.verificationChecks,1);
+    assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1),id(2)]);assert.deepEqual(f.waits,[1000]);
+  });
+  await test('a synchronous Stop on verification notification prevents the first verification read',async()=>{
+    let stopped=false;
+    const f=filingFixture({onFolderMove:()=> 'accepted',onChange:({event,runner})=>{
+      if(!stopped && event.report.folderMoves?.status==='VERIFYING'){stopped=true;runner.stop();}
+    }});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.equal(result.folderMoves.verificationChecks,0);
+    assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,0);
+  });
+  for(const error of [tooManyRequests(cooldown),Object.assign(Error('account changed'),{code:'SPACE_API_ACCOUNT_CHANGED'}),
+    Object.assign(Error('bad metadata'),{code:'SPACE_API_SCHEMA'})])await test('verification stops on '+error.code+' while retaining accepted IDs',async()=>{
+    const f=filingFixture({onFolderMove:()=> 'accepted',onFolderVerify:()=>{throw error;}});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.status,'UNCERTAIN');assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1),id(2)]);
+    assert.equal(f.folderCalls.filter(call=>call.kind==='verify').length,1);assert.deepEqual(plain(result.folderMoves.movedIds),[]);
+    if(error.status===429)assert.equal(result.rateLimit.httpStatus,429);
+  });
+  await test('the common verification deadline aborts an outstanding read and preserves accepted IDs',async()=>{
+    let expire,cleared=false;
+    const f=filingFixture({onFolderMove:()=> 'accepted',setTimeout:(callback,ms)=>{
+      if(ms===30*60*1000){expire=callback;return 'folder-deadline';}return setTimeout(callback,ms);
+    },clearTimeout:handle=>{if(handle==='folder-deadline')cleared=true;else clearTimeout(handle);},onFolderVerify:({signal})=>{
+      expire();assert.equal(signal.aborted,true);throw Object.assign(Error('read aborted'),{code:'SPACE_API_ABORTED'});
+    }});
+    await f.runner.preview();const result=await f.runner.run(filingAck);
+    assert.equal(result.folderMoves.errorCode,'SPACE_SWEEP_FOLDER_VERIFY_TIMEOUT');assert.equal(cleared,true);
+    assert.deepEqual(plain(result.folderMoves.awaitingVerificationIds),[id(1),id(2)]);assert.equal(result.folderMoves.status,'UNCERTAIN');
+  });
+  await test('saved accepted folder IDs require review without resuming or resending them',async()=>{
+    const previous={schema:'space-retention-run/v1',resumeAuthority:false,phase:'BATCH_LIMIT',pendingIds:[],
+      folderMoves:{status:'VERIFYING',pendingId:null,awaitingVerificationIds:[id(1)]}};
+    const f=fixture({previous});await f.runner.preview();assert.equal(f.runner.previousNeedsReview(),true);
+    await assert.rejects(()=>f.runner.run());assert.equal(f.mutations,0);assert.deepEqual(f.folderCalls,[]);
   });
   await test('only exact global All routes are eligible',async()=>{
     const f=fixture();for(const url of ['https://chatgpt.com/space?tab=all','https://chatgpt.com/space?tab=all&entry_point=settings'])assert.equal(f.api.scopeForUrl(url),true);

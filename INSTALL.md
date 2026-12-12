@@ -11,6 +11,12 @@ Space Trimmer runs in Safari on macOS. Start with the temporary extension if you
 
 Safari removes a temporary extension when it quits or after 24 hours. Add it again when needed. [Apple’s Safari extension guide](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)
 
+## Open the panel directly in the 0.6.5 candidate
+
+With the candidate enabled, open **Space → All → Your items** in Safari and press **⌘⇧Y** (Command–Shift–Y). This opens the cleanup panel with 50 files to keep, seven days of extra protection, five files per batch, one batch and a one-second pause. Review or change those values before choosing **Preview cleanup**. The shortcut itself does not scan or move files.
+
+The shortcut applies only to the current **All → Your items** tab. For saved preferences, the manual Documents mode or the older Library workflow, use the toolbar popup. Keep the ChatGPT tab open during a run. [Candidate test status](TESTING.md#065-candidate)
+
 ## Build with Xcode
 
 If temporary installation is unavailable, download the source archive and install full Xcode and Python 3. Node.js is needed for the complete portable test suite.

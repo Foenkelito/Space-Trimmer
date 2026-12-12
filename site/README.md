@@ -34,6 +34,11 @@ GitHub's generated **Source code (zip)** is the full source archive, not the
 Safari install package. A trusted source checkout can also supply `extension/`.
 A new release needs its own asset verification before these buttons are changed.
 
+The review copy includes a separate note for the unreleased 0.6.5 source
+candidate. It does not change the 0.6.4 download, screenshot version or structured
+software version. Candidate documentation distinguishes offline checks from
+installed validation; publishing these notes does not publish a 0.6.5 package.
+
 ## Publish the website after approval
 
 Changing repository visibility, publishing a release and enabling Pages each
@@ -57,16 +62,17 @@ After approval, a maintainer can:
    to `false` until another publication is approved.
 
 The package check rejects links, hidden paths other than `.nojekyll`, and
-unexpected file types. Keep private reports, screenshots, builds and signing
-material outside `site/`. See [GitHub's custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+unexpected file types. Only the exact `site/llms.txt` path is permitted as a text
+file; other `.txt` files remain excluded. Keep private reports, screenshots,
+builds and signing material outside `site/`. See [GitHub's custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-Before deployment, check the homepage, all four guides, images and links under
-the project prefix. Keep canonical URLs, sharing URLs and the sitemap aligned
+Before deployment, check the homepage, all four guides, `llms.txt`, images and
+links under the project prefix. Keep canonical URLs, sharing URLs and the sitemap aligned
 with the actual public address. Documentation links currently target `main`;
 a published release tag can provide version-specific links later.
 
-After deployment, open the homepage, each guide, the sitemap and image URLs
-without signing in. Check that the navigation stays under `/Space-Trimmer/`, the
+After deployment, open the homepage, each guide, `llms.txt`, the sitemap and image
+URLs without signing in. Check that the navigation stays under `/Space-Trimmer/`, the
 page titles and canonical URLs match, and no private source or reports
 are reachable through the website artifact. A verified Safari ZIP does not establish that the Pages deployment succeeded;
 check the live website separately.
@@ -126,6 +132,12 @@ not inside this project subdirectory; check host-level rules if crawling fails.
 See [Google's robots.txt guidance](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt).
 
 ## Guides and images
+
+The project-level [llms.txt](llms.txt) provides a concise overview and links to the
+existing public Markdown documentation and website guides. It follows the
+[llms.txt proposal](https://llmstxt.org/). Each HTML page links to it with
+`rel="describedby"`, relative to the project path. It supplements the sitemap;
+it does not change crawler permissions or guarantee that an agent will read it.
 
 The [AI-agent guide](guides/for-ai-agents/) covers settings, plan review,
 confirmation and reports. The other guides explain bulk selection, storage

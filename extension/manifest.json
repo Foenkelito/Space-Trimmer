@@ -1,13 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Space Trimmer",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Keep your latest ChatGPT Space files. Preview older files, protect recent activity, and clean up with recoverable Trash.",
   "permissions": [
     "activeTab",
     "scripting",
     "storage"
   ],
+  "background": {
+    "service_worker": "shortcut.js"
+  },
+  "commands": {
+    "open-space-cleanup": {
+      "suggested_key": { "mac": "Command+Shift+Y" },
+      "description": "Open Space Trimmer cleanup panel"
+    }
+  },
   "action": {
     "default_title": "Open Space Trimmer",
     "default_popup": "popup.html",

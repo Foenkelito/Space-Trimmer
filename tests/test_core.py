@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standard-library source invariants for the v0.6.4 trimmer and preserved Library engine."""
+"""Standard-library source invariants for the v0.6.5 trimmer and preserved Library engine."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ manifest = json.loads((ROOT / "extension/manifest.json").read_text(encoding="utf
 settings = (ROOT / "extension/settings.js").read_text(encoding="utf-8")
 scanner = (ROOT / "extension/scanner.js").read_text(encoding="utf-8")
 popup = (ROOT / "extension/popup.js").read_text(encoding="utf-8")
+shortcut = (ROOT / "extension/shortcut.js").read_text(encoding="utf-8")
 
 
 def require(condition: bool, message: str) -> None:
@@ -19,13 +20,19 @@ def require(condition: bool, message: str) -> None:
 
 
 require(manifest.get("manifest_version") == 3, "manifest_version must be 3")
-require(manifest.get("version") == "0.6.4", "manifest version must be 0.6.4")
+require(manifest.get("version") == "0.6.5", "manifest version must be 0.6.5")
 require(
     sorted(manifest.get("permissions", [])) == ["activeTab", "scripting", "storage"],
     "permissions must be exactly activeTab, scripting, and storage",
 )
-for key in ("host_permissions", "optional_host_permissions", "content_scripts", "background", "externally_connectable"):
+for key in ("host_permissions", "optional_host_permissions", "content_scripts", "externally_connectable"):
     require(key not in manifest, f"{key} must be absent")
+require(manifest.get("background") == {"service_worker": "shortcut.js"}, "only the local shortcut worker is permitted")
+require(manifest.get("commands") == {"open-space-cleanup": {
+    "suggested_key": {"mac": "Command+Shift+Y"},
+    "description": "Open Space Trimmer cleanup panel",
+}}, "only the Mac-only cleanup-panel shortcut is permitted")
+require(manifest.get("action", {}).get("default_popup") == "popup.html", "the existing settings popup must remain available")
 
 required_settings = (
     "CONFIG_CARRIER_ID",
@@ -87,7 +94,7 @@ require(
 popup_clicks = re.findall(r"\b([A-Za-z_$][A-Za-z0-9_$.]*)\.click\s*\(", popup)
 require(popup_clicks == ["link", "importFile"], f"unexpected popup click receivers: {popup_clicks}")
 
-for source_name, source in (("scanner", scanner), ("popup", popup), ("settings", settings)):
+for source_name, source in (("scanner", scanner), ("popup", popup), ("settings", settings), ("shortcut", shortcut)):
     for pattern, description in (
         (r"\bfetch\s*\(", "fetch"),
         (r"\bXMLHttpRequest\b", "XMLHttpRequest"),
@@ -113,4 +120,4 @@ for pattern, description in (
 require("settingsApi.libraryScopeForUrl(rawUrl)" in popup, "popup must use shared route gate")
 require("settingsApi.libraryScopeForUrl(location.href)" in scanner, "scanner must use shared route gate")
 
-print("PASS: v0.6.4 manifest and preserved Library settings, network exclusions, and exact click boundaries")
+print("PASS: v0.6.5 manifest and preserved Library settings, network exclusions, and exact click boundaries")

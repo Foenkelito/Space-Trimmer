@@ -10,7 +10,7 @@ BUNDLE_ID="local.chatgpt.librarytrimmer.configurabledelete.v044.nativeretryrecov
 STAMP="$(date +%Y%m%d_%H%M%S)"
 PROJECT_LOCATION="$BUILD_ROOT/SafariProject_$STAMP"
 
-printf '\nSpace Trimmer v0.6.4\n'
+printf '\nSpace Trimmer v0.6.5\n'
 printf 'Safari 18.6 Xcode-project generator (it does not compile or register the extension)\n\n'
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -96,7 +96,7 @@ This command stops after project generation. In Xcode:
   4. Open Safari > Settings > Extensions and enable the extension.
   5. Grant access only when using it on chatgpt.com.
 
-Space Trimmer v0.6.4 opens in preview only. Your items > All supports keeping
+Space Trimmer v0.6.5 opens in preview only. Your items > All supports keeping
 the newest N files by latest available activity, including files inside folders.
 Build and review the full inventory before authorizing automatic cleanup.
 Files move to recoverable Trash; permanent deletion is excluded.

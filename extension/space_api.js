@@ -5,7 +5,14 @@
   const SESSION_PATH = '/api/auth/session';
   const LIST_PATH = '/backend-api/files/library';
   const TRASH_PATH = '/backend-api/files/library/files/delete-batch';
-  const ALLOWED = new Map([[SESSION_PATH, 'GET'], [LIST_PATH, 'POST'], [TRASH_PATH, 'POST']]);
+  const FOLDER_PATH = '/backend-api/files/library/directories/path';
+  const FOLDER_LIST_PATH = '/backend-api/files/library/nodes';
+  const FOLDER_CREATE_PATH = '/backend-api/files/library/directories';
+  const FOLDER_SHARING_PATH = '/backend-api/files/library/sharing-badges';
+  const ALLOWED = new Map([[SESSION_PATH, 'GET'], [LIST_PATH, 'POST'], [TRASH_PATH, 'POST'],
+    [FOLDER_PATH, 'GET'], [FOLDER_LIST_PATH, 'GET'], [FOLDER_CREATE_PATH, 'POST'], [FOLDER_SHARING_PATH, 'POST']]);
+  const FAILURE_FOLDER_NAME = 'Space Trimmer — Failed Trash Moves';
+  const FOLDER_VERIFICATION_DELAYS_MS = [0,1000,3000,7000,15000,30000,60000];
   const LIBRARY_ID = /^libfile_[0-9a-f]{32}$/;
   const FILE_ID = /^file[-_][A-Za-z0-9][A-Za-z0-9_.#-]{0,1023}$/;
   const DIRECTORY_ID = /^(?:libdir_)?[a-f0-9]{32}$/i;
@@ -146,6 +153,8 @@
     const now = options.now || (() => Date.now());
     if (typeof fetchImpl !== 'function' || typeof now !== 'function') throw failure('SPACE_API_CONFIG', 'The Space file client is unavailable.');
     let auth = null, expectedIdentity = null, disposed = false;
+    let failureFolder; // undefined until verified, null after a complete lookup found none
+    const acceptedFolderMoves=new Map();
 
     function assertOrigin() {
       if (disposed) throw failure('SPACE_API_DISPOSED', 'This file client has been closed.');
@@ -162,15 +171,22 @@
       }
     }
 
-    async function request(path, method, body, token, signal, accountHeader = null) {
+    async function request(path, method, body, token, signal, accountHeader = null, query = '') {
       assertOrigin();
-      if (ALLOWED.get(path) !== method) throw failure('SPACE_API_PATH', 'An unsupported file-service request was blocked.');
+      const allowedMove = method === 'PATCH' && /^\/backend-api\/files\/library\/files\/libfile_[0-9a-f]{32}\/move$/.test(path);
+      const shareRead = method === 'GET' && /^\/backend-api\/files\/library\/directories\/(?:libdir_)?[a-f0-9]{32}\/(sharing-state|shares|effective-access)$/i.exec(path);
+      const fileRead = method === 'GET' && /^\/backend-api\/files\/library\/files\/libfile_[0-9a-f]{32}(?:\/node)?$/.test(path);
+      if (ALLOWED.get(path) !== method && !allowedMove && !shareRead && !fileRead) throw failure('SPACE_API_PATH', 'An unsupported file-service request was blocked.');
+      const shareCursor = shareRead && shareRead[1] === 'shares' && /^cursor=[^&=]{1,12288}$/.test(query);
+      if (query && (method !== 'GET' || (path !== FOLDER_LIST_PATH && !shareCursor && !(path === FOLDER_PATH && /^directory_id=(?:libdir_)?[a-f0-9]{32}$/i.test(query))))) {
+        throw failure('SPACE_API_PATH', 'Unexpected file-service query.');
+      }
       if (signal?.aborted) throw failure('SPACE_API_ABORTED', 'The file-service operation was stopped.');
       const controller = new AbortController();
       const abort = () => controller.abort();
       signal?.addEventListener('abort', abort, {once:true});
       const timeout = setTimeout(abort, 45000);
-      const url = ORIGIN + path;
+      const url = ORIGIN + path + (query ? `?${query}` : '');
       const headers = token ? {'Authorization':`Bearer ${token}`, 'Content-Type':'application/json', ...(accountHeader ? {'ChatGPT-Account-Id':accountHeader} : {})}
         : {'X-OpenAI-Target-Path':SESSION_PATH, 'X-OpenAI-Target-Route':SESSION_PATH};
       let requestStarted = false;
@@ -240,7 +256,7 @@
         throw failure('SPACE_API_ACCOUNT_CHANGED', 'The ChatGPT account changed. Start a new inventory before deleting files.');
       }
       expectedIdentity = identity;
-      auth = {token:session.accessToken, accountHeader, expiresAtMs:strictTimestamp(session.expires)};
+      auth = {token:session.accessToken, accountHeader, userId, expiresAtMs:strictTimestamp(session.expires)};
       return auth;
     }
 
@@ -254,11 +270,11 @@
       }
     }
 
-    async function pause(signal) {
+    async function pause(signal, delayMs=100) {
       if (signal?.aborted) throw failure('SPACE_API_ABORTED', 'The file-service operation was stopped.');
       await new Promise((resolve, reject) => {
         const abort = () => { clearTimeout(timer); reject(failure('SPACE_API_ABORTED', 'The file-service operation was stopped.')); };
-        const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, 100);
+        const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, delayMs);
         signal?.addEventListener('abort', abort, {once:true});
       });
     }
@@ -333,13 +349,362 @@
           canCleanAll:unsupportedRecords.length === 0,includeHiddenFiles:false}};
     }
 
-    async function inventory({signal, onProgress, trashedOnly = false} = {}) { return collect({signal, onProgress, trashedOnly}); }
+    async function inventory({signal, onProgress, trashedOnly = false, bindDeferredAccount = false} = {}) {
+      const result = await collect({signal, onProgress, trashedOnly});
+      if (bindDeferredAccount) {
+        // Local partition key only. Never return the raw account/user pair or the token.
+        const material = new TextEncoder().encode('space-trimmer/deferred-account/v1\0' + expectedIdentity);
+        const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', material));
+        result.deferredAccountKey = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+      }
+      return result;
+    }
 
     async function refreshIds(ids, {signal, onProgress} = {}) {
       if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !LIBRARY_ID.test(id)) || new Set(ids).size !== ids.length) {
         throw failure('SPACE_API_ALLOWLIST', 'A freshness check requires unique native file identities.');
       }
       return collect({signal, onProgress, requestedIds:[...ids]});
+    }
+
+    async function verifyPrivateFolder(folderId, current, signal) {
+      const prefix=`/backend-api/files/library/directories/${folderId}`;
+      const matchesResource=resource=>resource?.resource_type==='library_folder' && resource.resource_id===folderId;
+      const isUser=principal=>principal?.principal_type==='user' && principal.principal_id===current.userId;
+      const sharingError=()=>failure('SPACE_API_FAILURE_FOLDER_SHARING', 'Space did not confirm owner-only access to the failed-file folder.');
+      const state=await request(`${prefix}/sharing-state`,'GET',undefined,current.token,signal,current.accountHeader);
+      if (!matchesResource(state?.resource) || !isUser(state.owner?.principal) ||
+          !isUser(state.viewer?.principal) || state.link_access!=='collaborators_only') throw sharingError();
+      let cursor=null;
+      const seen=new Set();
+      for (let page=0;page<20;page++) {
+        const query=cursor===null ? '' : new URLSearchParams({cursor}).toString();
+        const shares=await request(`${prefix}/shares`,'GET',undefined,current.token,signal,current.accountHeader,query);
+        if (!matchesResource(shares?.resource) || !isUser(shares.owner) || !Array.isArray(shares.shares) || shares.shares.length!==0) throw sharingError();
+        if (shares.next_cursor==null) {
+          const effective=await request(`${prefix}/effective-access`,'GET',undefined,current.token,signal,current.accountHeader);
+          if (!matchesResource(effective?.resource) || !isUser(effective.owner) || effective.complete!==true ||
+              !Array.isArray(effective.collaborators) || !effective.collaborators.every(entry=>isUser(entry?.principal))) throw sharingError();
+          return;
+        }
+        cursor=shares.next_cursor;
+        if (typeof cursor!=='string' || !cursor.length || cursor.length>4096 || seen.has(cursor)) break;
+        seen.add(cursor);
+        await pause(signal);
+      }
+      throw sharingError();
+    }
+
+    async function findFailureFolder({signal} = {}) {
+      failureFolder=undefined;
+      const current=await getAuth(signal,true);
+      const root=await request(FOLDER_PATH,'GET',undefined,current.token,signal,current.accountHeader);
+      const roots=Array.isArray(root?.items) ? root.items.filter(item=>item?.is_root===true) : [];
+      if (roots.length!==1 || !DIRECTORY_ID.test(roots[0].id || '')) {
+        throw failure('SPACE_API_FAILURE_FOLDER_ROOT', 'Could not verify the root of your Space.');
+      }
+      const rootId=roots[0].id, candidates=[], seen=new Set();
+      let cursor=null;
+      for (let page=0;page<100;page++) {
+        const query=new URLSearchParams({entry_surface:'spaces',include_hidden_files:'false',include_files:'false',
+          include_provider_roots:'false',include_sites:'false',defer_sharing_badges:'false'});
+        if (cursor!==null) query.set('cursor',cursor);
+        const result=await request(FOLDER_LIST_PATH,'GET',undefined,current.token,signal,current.accountHeader,query.toString());
+        if (!Array.isArray(result?.items) || !(result.cursor==null ||
+            typeof result.cursor==='string' && result.cursor.length>0 && result.cursor.length<=4096) ||
+            (result.cursor==null && result.has_more!==undefined && result.has_more!==false)) {
+          throw failure('SPACE_API_FAILURE_FOLDER_LIST', 'Could not verify the Space folder list.');
+        }
+        for (const item of result.items) {
+          if (!object(item) || !['file','directory'].includes(item.kind) || typeof item.id!=='string' || typeof item.name!=='string') {
+            throw failure('SPACE_API_FAILURE_FOLDER_LIST', 'Could not verify an item in the Space folder list.');
+          }
+          if (item.name.trim().toLowerCase()===FAILURE_FOLDER_NAME.toLowerCase()) candidates.push(item);
+        }
+        if (result.cursor==null) {
+          if (!candidates.length) { failureFolder=null;return null; }
+          const [folder]=candidates;
+          if (candidates.length!==1 || folder.name!==FAILURE_FOLDER_NAME || folder.kind!=='directory' ||
+              !DIRECTORY_ID.test(folder.id || '') || folder.id===rootId || folder.is_root===true ||
+              (folder.parent_directory_id!=null && folder.parent_directory_id!==rootId) ||
+              (folder.access_kind!=null && folder.access_kind!=='owned') || folder.shared_by!=null ||
+              folder.direct_share_id!=null || folder.has_opened_shared_membership===true ||
+              (folder.library_provider!=null && folder.library_provider!=='native') ||
+              (folder.provider!=null && folder.provider!=='native') || folder.trashed_at!=null || folder.saved_entity!=null) {
+            throw failure('SPACE_API_FAILURE_FOLDER_IDENTITY', 'The failed-file folder is ambiguous or outside your private Space root.');
+          }
+          if (folder.access_kind==null || folder.parent_directory_id===undefined) {
+            // The folder listing can omit ownership or parent metadata. Ask for the exact path.
+            const pathQuery=new URLSearchParams({directory_id:folder.id});
+            const lineage=await request(FOLDER_PATH,'GET',undefined,current.token,signal,current.accountHeader,pathQuery.toString());
+            const pathItems=lineage?.items;
+            const leaf=pathItems?.[1];
+            if (!Array.isArray(pathItems) || pathItems.length!==2 ||
+                pathItems[0]?.id!==rootId || pathItems[0]?.is_root!==true ||
+                leaf?.id!==folder.id || leaf.is_root===true || leaf.access_kind!=='owned' ||
+                (leaf.parent_directory_id!=null && leaf.parent_directory_id!==rootId) ||
+                (leaf.name!==undefined && leaf.name!==FAILURE_FOLDER_NAME) ||
+                leaf.shared_by!=null || leaf.direct_share_id!=null || leaf.has_opened_shared_membership===true ||
+                (leaf.is_shared!=null && leaf.is_shared!==false) || leaf.trashed_at!=null ||
+                (leaf.library_provider!=null && leaf.library_provider!=='native') ||
+                (leaf.provider!=null && leaf.provider!=='native') || leaf.saved_entity!=null) {
+              throw failure('SPACE_API_FAILURE_FOLDER_PATH', 'Could not verify the exact failed-file folder as an owned child of your Space root.');
+            }
+          }
+          let isShared=folder.is_shared;
+          if (isShared==null) {
+            // Space can defer sharing metadata in the folder listing.
+            const badges=await request(FOLDER_SHARING_PATH,'POST',{items:[{kind:'directory',id:folder.id}]},
+              current.token,signal,current.accountHeader);
+            const items=badges?.items;
+            if (!Array.isArray(items) || items.length!==1 || items[0]?.kind!=='directory' || items[0]?.id!==folder.id) {
+              throw failure('SPACE_API_FAILURE_FOLDER_SHARING', 'Could not verify sharing for the exact failed-file folder.');
+            }
+            isShared=items[0].is_shared;
+          }
+          if (isShared==null) {
+            // Some listings and badges do not provide a Boolean. Require positive access evidence.
+            await verifyPrivateFolder(folder.id,current,signal);
+          } else if (isShared!==false) {
+            throw failure('SPACE_API_FAILURE_FOLDER_SHARED', 'Space marked the failed-file folder as shared or returned an invalid sharing status.');
+          }
+          failureFolder=folder.id;
+          return failureFolder;
+        }
+        if (seen.has(result.cursor)) break;
+        seen.add(result.cursor);cursor=result.cursor;await pause(signal);
+      }
+      throw failure('SPACE_API_FAILURE_FOLDER_LIST', 'The Space folder list did not finish.');
+    }
+
+    function checkFolderStop(shouldStop) {
+      if (shouldStop()!==false) throw failure('SPACE_API_ABORTED', 'Stopped before sending another folder request.');
+    }
+
+    async function createFailureFolder({shouldStop=()=>false} = {}) {
+      if (failureFolder!==null) throw failure('SPACE_API_FAILURE_FOLDER', 'Verify that the dedicated folder is absent before creating it.');
+      checkFolderStop(shouldStop);
+      const current=await getAuth(undefined,true);
+      checkFolderStop(shouldStop);
+      failureFolder=undefined;
+      let created;
+      try {
+        created=await request(FOLDER_CREATE_PATH,'POST',{name:FAILURE_FOLDER_NAME,parent_directory_id:null},current.token,undefined,current.accountHeader);
+      } catch (error) {
+        if (error.status!==409) {
+          error.folderCreateUncertain=error.requestStarted===true;
+          throw error;
+        }
+      }
+      try {
+        if (created!==undefined && (!object(created) || typeof created.id!=='string' || !DIRECTORY_ID.test(created.id))) {
+          throw failure('SPACE_API_FAILURE_FOLDER', 'Space did not return a valid identity for the new folder.');
+        }
+        let folderId=await findFailureFolder();
+        // A successful creation can precede its appearance in the root listing.
+        for (let reread=0;created!==undefined && folderId===null && reread<2;reread++) {
+          checkFolderStop(shouldStop);
+          await pause();
+          checkFolderStop(shouldStop);
+          folderId=await findFailureFolder();
+        }
+        if (!folderId || (created!==undefined && created.id!==folderId)) {
+          throw failure('SPACE_API_FAILURE_FOLDER', 'Space did not confirm the dedicated folder.');
+        }
+        return folderId;
+      } catch (error) {
+        failureFolder=undefined;
+        error.folderCreateUncertain=created!==undefined;
+        throw error;
+      }
+    }
+
+    function folderMoveError(error,failureStage,receiptConfirmed) {
+      error.folderMoveUncertain=true;
+      error.failureStage=failureStage;
+      error.httpStatus=Number.isInteger(error.status) && error.status>=100 && error.status<=599 ? error.status : null;
+      error.receiptConfirmed=receiptConfirmed;
+      return error;
+    }
+
+    async function verifyFailedFileMove(record,{signal} = {}) {
+      const accepted=acceptedFolderMoves.get(record?.id);
+      if (!accepted || accepted.record!==record || accepted.destination!==failureFolder) {
+        throw failure('SPACE_API_FAILURE_FOLDER', 'Only a Move accepted in this run can be verified.');
+      }
+      const {destination}=accepted;
+      let failureStage='POST_MOVE_AUTH';
+      try {
+        const verification=await getAuth(signal,true);
+        let detail;
+        failureStage='FILE_DETAIL';
+        try {
+          detail=await request(`/backend-api/files/library/files/${record.id}`,'GET',undefined,verification.token,signal,verification.accountHeader);
+        } catch (error) {
+          if (error.status!==404) throw error;
+          // Space can temporarily return 404 from both exact readers just after a confirmed Move.
+          failureStage='NODE_DETAIL';
+          let node;
+          try {
+            node=await request(`/backend-api/files/library/files/${record.id}/node`,'GET',undefined,verification.token,signal,verification.accountHeader);
+          } catch (nodeError) {
+            if (nodeError.status===404) return false;
+            throw nodeError;
+          }
+          failureStage='LOCATION_VALIDATION';
+          if (node?.kind!=='file' || node.trashed_at!==null ||
+              (node.file_name!==undefined && node.name!==undefined && node.file_name!==node.name)) {
+            throw failure('SPACE_API_FOLDER_MOVE_DESTINATION', 'Space did not return a matching active file record.');
+          }
+          detail={...node,file_name:node.file_name===undefined ? node.name : node.file_name};
+        }
+        failureStage='LOCATION_VALIDATION';
+        if (detail?.parent_directory_id!==undefined && detail.directory_id!==undefined &&
+            detail.parent_directory_id!==detail.directory_id) {
+          throw failure('SPACE_API_FOLDER_MOVE_DESTINATION', 'Space returned conflicting locations for the moved file.');
+        }
+        const {record:after}=normalizeItem(detail?.parent_directory_id===undefined ? detail
+          : {...detail,directory_id:detail.parent_directory_id},false);
+        if (!after?.supported || after.id!==record.id || after.fileId!==record.fileId ||
+            after.fileName!==record.fileName || after.sizeBytes!==record.sizeBytes || after.directoryId!==destination) {
+          throw failure('SPACE_API_FOLDER_MOVE_DESTINATION', 'Could not verify the exact file in the destination folder.');
+        }
+        acceptedFolderMoves.delete(record.id);
+        return true;
+      } catch (error) {
+        throw folderMoveError(error,failureStage,true);
+      }
+    }
+
+    async function verifyAcceptedFolderMoves(records,{signal} = {}) {
+      if (!Array.isArray(records) || records.length>10000) {
+        throw failure('SPACE_API_FAILURE_FOLDER', 'Choose at most 10000 accepted folder moves to verify.');
+      }
+      if (!records.length) return Object.freeze([]);
+      const destination=failureFolder,accepted=new Map();
+      for (const record of records) {
+        const entry=acceptedFolderMoves.get(record?.id);
+        if (!destination || !entry || entry.record!==record || entry.destination!==destination || accepted.has(record.id)) {
+          throw failure('SPACE_API_FAILURE_FOLDER', 'Only exact Moves accepted in this run and destination can be verified.');
+        }
+        deleteFields(record);
+        accepted.set(record.id,entry);
+      }
+      const matched=new Set(),observed=new Set(),cursors=new Set();
+      const controller=new AbortController(),abort=()=>controller.abort();
+      signal?.addEventListener('abort',abort,{once:true});
+      if (signal?.aborted) controller.abort();
+      const timeout=setTimeout(abort,120000),readSignal=controller.signal;
+      let failureStage='POST_MOVE_AUTH';
+      try {
+        const current=await getAuth(readSignal,true);
+        failureStage='FOLDER_PRIVACY';
+        await verifyPrivateFolder(destination,current,readSignal);
+        let cursor=null,nodes=0,terminal=false;
+        failureStage='FOLDER_NODES';
+        for (let page=0;page<100;page++) {
+          const query=new URLSearchParams({entry_surface:'spaces',parent_directory_id:destination,include_files:'true',include_hidden_files:'false',
+            include_saved_entities:'true',include_provider_roots:'false',include_sites:'false',include_folder_counts:'false',include_onedrive:'false',hydrate_folder_thumbnails:'false',defer_sharing_badges:'true'});
+          if (cursor!==null) query.set('cursor',cursor);
+          const data=await request(FOLDER_LIST_PATH,'GET',undefined,current.token,readSignal,current.accountHeader,query.toString());
+          if (!object(data) || !Array.isArray(data.items) || !(data.cursor==null ||
+              typeof data.cursor==='string' && data.cursor.length>0 && data.cursor.length<=4096) ||
+              (data.has_more!==undefined && (typeof data.has_more!=='boolean' || data.has_more!==(data.cursor!=null))) ||
+              ['partial','hiddenPartial','partial_results'].some(key=>data[key]!==undefined && data[key]!==false) ||
+              (data.complete!==undefined && data.complete!==true)) {
+            throw failure('SPACE_API_FAILURE_FOLDER_LIST', 'Could not verify a complete destination-folder listing.');
+          }
+          nodes+=data.items.length;
+          if (nodes>10000) throw failure('SPACE_API_LIMIT', 'The destination-folder listing exceeded its bounded node limit.');
+          for (const row of data.items) {
+            if (!object(row) || typeof row.id!=='string' || !row.id || row.id.length>256) {
+              throw failure('SPACE_API_FAILURE_FOLDER_LIST', 'Space returned an invalid item in the destination folder.');
+            }
+            const entry=accepted.get(row.id);
+            if (!entry) continue;
+            if (observed.has(row.id)) throw failure('SPACE_API_CONFLICT', 'The destination listing repeated an accepted file identity.');
+            observed.add(row.id);
+            const record=entry.record;
+            const hasDirectory=Object.prototype.hasOwnProperty.call(row,'directory_id') && row.directory_id!==undefined;
+            const hasParent=Object.prototype.hasOwnProperty.call(row,'parent_directory_id') && row.parent_directory_id!==undefined;
+            const name=row.file_name===undefined ? row.name : row.file_name;
+            const parent=hasDirectory ? row.directory_id : row.parent_directory_id;
+            // Folder membership needs exact identity and location, not invented activity dates.
+            if (row.kind!=='file' || row.id!==record.id || !nativeFileId(row.file_id) || row.file_id!==record.fileId ||
+                typeof name!=='string' || name!==record.fileName || name.startsWith('.') || row.file_size_bytes!==record.sizeBytes ||
+                (row.file_name!==undefined && row.name!==undefined && row.file_name!==row.name) ||
+                (!hasDirectory && !hasParent) || (hasDirectory && hasParent && row.directory_id!==row.parent_directory_id) || parent!==destination ||
+                row.access_kind!=='owned' || row.trashed_at!==null || row.is_root===true ||
+                row.hide_from_file_search===true || (row.hide_from_file_search!=null && typeof row.hide_from_file_search!=='boolean') ||
+                row.shared_by!=null || row.direct_share_id!=null || row.has_opened_shared_membership===true ||
+                (row.is_shared!=null && row.is_shared!==false) || (row.provider!=null && row.provider!=='native') ||
+                (row.library_provider!=null && row.library_provider!=='native') || !['ready','created','failed'].includes(row.state) ||
+                NON_FILE_TYPES.has(row.library_artifact_type) || row.saved_entity!=null) {
+              throw failure('SPACE_API_FOLDER_MOVE_DESTINATION', 'Space returned conflicting evidence for an accepted file in the destination folder.');
+            }
+            matched.add(row.id);
+          }
+          if (data.cursor==null) { terminal=true;break; }
+          if (cursors.has(data.cursor)) throw failure('SPACE_API_CONFLICT', 'The destination-folder cursor chain repeated.');
+          cursors.add(data.cursor);cursor=data.cursor;
+          await pause(readSignal);
+        }
+        if (!terminal) throw failure('SPACE_API_LIMIT', 'The destination-folder listing exceeded its bounded page limit.');
+        failureStage='POST_MOVE_AUTH';
+        await getAuth(readSignal,true);
+        if (failureFolder!==destination || [...accepted].some(([id,entry])=>acceptedFolderMoves.get(id)!==entry)) {
+          throw failure('SPACE_API_FAILURE_FOLDER', 'The accepted folder-move evidence changed while it was being verified.');
+        }
+        const confirmed=records.filter(record=>matched.has(record.id)).map(record=>record.id);
+        for (const id of confirmed) acceptedFolderMoves.delete(id);
+        return Object.freeze(confirmed);
+      } catch (error) {
+        throw folderMoveError(error,failureStage,true);
+      } finally {
+        clearTimeout(timeout);signal?.removeEventListener('abort',abort);
+      }
+    }
+
+    async function moveFailedFile(record,{shouldStop=()=>false,signal,deferVerification=false} = {}) {
+      const destination=failureFolder;
+      if (!destination) throw failure('SPACE_API_FAILURE_FOLDER', 'Verify the dedicated folder before moving files.');
+      deleteFields(record); // Same exact owned, visible, active file requirements as Trash.
+      if (acceptedFolderMoves.has(record.id)) throw failure('SPACE_API_FAILURE_FOLDER', 'This Move is already awaiting verification.');
+      checkFolderStop(shouldStop);
+      const refreshed=await refreshIds([record.id],{signal});
+      const [before]=refreshed.records;
+      if (!before?.supported || before.id!==record.id || before.metadataFingerprint!==record.metadataFingerprint) {
+        throw failure('SPACE_API_TARGET_CHANGED', 'The failed file changed before its folder move.');
+      }
+      if (before.directoryId===destination) return 'already-in-folder';
+      checkFolderStop(shouldStop);
+      if (await findFailureFolder({signal})!==destination) throw failure('SPACE_API_FAILURE_FOLDER', 'The dedicated folder changed before the move.');
+      checkFolderStop(shouldStop);
+      const current=await getAuth(signal,true);
+      checkFolderStop(shouldStop);
+      try {
+        const response=await request(`/backend-api/files/library/files/${record.id}/move`,'PATCH',
+          {directory_id:destination},current.token,undefined,current.accountHeader);
+        if (response?.success!==true) throw failure('SPACE_API_FOLDER_MOVE_RECEIPT', 'Space did not confirm the folder move.');
+      } catch (error) {
+        throw folderMoveError(error,'PATCH',false);
+      }
+      acceptedFolderMoves.set(record.id,{record,destination});
+      // A confirmed Move stays pending if Stop cancels its read-only verification.
+      if (await verifyFailedFileMove(record,{signal})) return 'moved';
+      if (deferVerification) return 'accepted';
+      try {
+        for (const delayMs of FOLDER_VERIFICATION_DELAYS_MS.slice(1)) {
+          checkFolderStop(shouldStop);
+          await pause(signal,delayMs);
+          checkFolderStop(shouldStop);
+          if (await verifyFailedFileMove(record,{signal})) return 'moved';
+        }
+        throw failure('SPACE_API_HTTP', 'Space has not made the moved file visible for verification.',404);
+      } catch (error) {
+        if (error.folderMoveUncertain) throw error;
+        throw folderMoveError(error,'NODE_DETAIL',true);
+      }
     }
 
     function deleteFields(record) {
@@ -424,9 +789,9 @@
         evidence:'NATIVE_SOFT_DELETE_PER_ID_RECEIPTS', permanentDeletion:false};
     }
 
-    function dispose() { auth = null; expectedIdentity = null; disposed = true; }
-    return Object.freeze({inventory, refreshIds, trashBatch, dispose});
+    function dispose() { acceptedFolderMoves.clear(); auth = null; expectedIdentity = null; disposed = true; }
+    return Object.freeze({inventory, refreshIds, trashBatch, findFailureFolder, createFailureFolder, verifyFailedFileMove, verifyAcceptedFolderMoves, moveFailedFile, dispose});
   }
 
-  globalThis.LCLTSpaceAPI = Object.freeze({schema:'space-api-client/v1', version:'0.6.4', createClient});
+  globalThis.LCLTSpaceAPI = Object.freeze({schema:'space-api-client/v1', version:'0.6.5', createClient});
 })();

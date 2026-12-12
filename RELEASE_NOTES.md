@@ -1,10 +1,24 @@
-# Space Trimmer v0.6.4 — Public Beta
+# Space Trimmer release notes
 
-Publication pending.
+## 0.6.5 — source candidate, unreleased
+
+The public download remains [0.6.4](https://github.com/Foenkelito/Space-Trimmer/releases/tag/v0.6.4). This candidate is prepared for review and has no published 0.6.5 installation asset.
+
+- Open the cleanup panel with **⌘⇧Y** and safe defaults. Preview and confirmation still happen in the panel.
+- Keep confirmed Trash failures in an account-specific local list. Opt into reviewing them again with **Include previously failed files**; normal retention rules still apply.
+- Optionally file this run's confirmed-active failures in **Space Trimmer — Failed Trash Moves**. Accepted receipts, verified folder moves and Trash successes remain separate.
+- Check accepted folder moves through fresh private-destination reads for up to 30 minutes. Save confirmations as they arrive, without resending moves or replaying a saved report.
+- Add static project links in About, optional support after settled successful runs, and `llms.txt` documentation discovery. Extension permissions are unchanged.
+
+The revised verifier has offline regression coverage, including delayed visibility, current and saved reports, Stop and exact accepted-ID boundaries. Installed validation of this exact revision is pending. Earlier candidate observations are recorded separately in [TESTING.md](TESTING.md); they do not establish validation of the latest build.
+
+## 0.6.4 — Public Beta
+
+Published 11 December 2026.
 
 Space Trimmer is a free Safari utility for reviewing older ChatGPT Space files and moving an authorized shortlist to recoverable Trash.
 
-## What changed
+### What changed
 
 - Review the exact files under **This run**, in submission order. Preserve individual files before confirming; changed candidates are skipped without replacement.
 - Set **Files per batch**, **Maximum batches** and **Pause (seconds)** in the cleanup panel. Resize it from the left edge, bottom edge or lower-left corner.
@@ -16,11 +30,11 @@ Space Trimmer is a free Safari utility for reviewing older ChatGPT Space files a
 
 Read-only failure checks from 0.6.3 remain: up to four checks share a 30-second deadline. Files confirmed active after a failed request are skipped; unresolved results remain pending and stop the run.
 
-## Install
+### Install
 
-Use the extension-only Safari ZIP when it is available, or the `extension/` folder from a trusted source checkout. Follow [INSTALL.md](INSTALL.md). Safari’s temporary extension installation expires when Safari quits or after 24 hours. The source archive is for development and Xcode builds; this release does not provide an App Store or notarized app.
+Use the [0.6.4 extension-only Safari ZIP](https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip), or the `extension/` folder from a trusted source checkout. Follow [INSTALL.md](INSTALL.md). Safari’s temporary extension installation expires when Safari quits or after 24 hours. The source archive is for development and Xcode builds; this release does not provide an App Store or notarized app.
 
-## Validation and limits
+### Validation and limits
 
 The recorded checks include offline regressions, synthetic browser UI tests, native packaging checks and read-only Safari installation and preview tests. See [TESTING.md](TESTING.md) for their scope.
 

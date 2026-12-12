@@ -31,12 +31,19 @@ Neither verifier opens Safari, signs in to ChatGPT or changes account files. The
 | Automatic Space cleanup | Complete inventory coverage, ordering by last recorded activity, age protection, exact exclusions and the frozen **This run** shortlist. |
 | Requests and results | Account continuity, supported file metadata, batches of at most 25, exact per-file receipts, Stop during authentication or submission, and uncertain outcomes. |
 | Recovery | Verified pending journals, changed interrupted-run reports, bounded read-only failure checks, HTTP 429 and cooldown storage failures. |
+| Failure-folder verification | Exact accepted IDs and destination, owned active metadata, bounded folder pages, delayed visibility, current saved/report counts and Stop without resending moves. |
 | Interface | Popup settings, inherited preferences, invalid input, confirmation reset, run-limit editing, resizing and preserved exclusions. |
 | Manual Documents mode | Conservative Modified-date parsing, connected row handles, native selection and confirmation checks, and limited Trash metadata matching. |
 | Historical Library mode | Protected rows, lazy loading, native dialogs, bounded retries, failure-folder movement and report redaction. |
 | Website | Sitemap coverage, canonical URLs, sharing metadata, descriptive app data, internal links and local assets. |
 
 JavaScript tests execute the shipped functions against synthetic services, clocks, storage and DOM fixtures. Some Python tests check source contracts rather than execute browser behavior. Passing them does not establish that ChatGPT’s current private interfaces still match those fixtures.
+
+## 0.6.5 candidate
+
+Version 0.6.5 is unpublished. The portable suite covers the keyboard shortcut, optional support links, failure history, exact folder verification and report updates. A synthetic 26-file run confirms that files can appear in stages after the old timeout. The final **Current report** and **Saved run log** record 26 verified folder moves with zero awaiting verification. The tests also check that verification sends no further Move or Trash requests.
+
+Earlier 0.6.5 builds were tested in Safari 18.6 on macOS 15.6.1. Those checks covered temporary installation, the keyboard shortcut, the About links and exact retry selection. A separate live run on an earlier build filed 26 confirmed Trash failures in the private Space folder. A read-only check later verified all 26 exact files in that folder, after the extension’s verification had timed out. The final polling implementation has offline coverage and still needs installed Safari validation.
 
 ## Recorded 0.6.4 checks
 

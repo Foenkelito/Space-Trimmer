@@ -13,6 +13,7 @@ Space Trimmer’s main risks are moving the wrong files, acting on stale informa
 
 | Risk | Implemented control |
 | --- | --- |
+| Opening through a shortcut is mistaken for authorization to clean up | The command only opens the panel with safe defaults on its supported tab. It does not preview or call the file service. A fresh preview and trusted in-page confirmation remain required. |
 | An incomplete or misclassified inventory produces a global plan | Complete cursor-chain evidence, supported native IDs, explicit ownership and valid activity metadata are required. Targeted refreshes cannot substitute for a full inventory. Known hidden, shared and unsupported records are excluded or block planning as appropriate. |
 | Review and execution refer to different files | The immutable **This run** shortlist is shown and exported in submission order. Exclusions revise the plan and clear confirmation. A changed candidate loses its slot; another file cannot take it during the run. |
 | The account or file state changes before submission | Each native request rechecks account identity, protected records and exact candidates. Missing or regressed protection blocks the run. New arrivals are outside the initial plan. |
@@ -27,9 +28,9 @@ Age-only protected files never enter the shortlist. They are checked again durin
 
 ## Credentials and permissions
 
-The direct transport is confined to the same-origin session, inventory and native soft-trash paths listed in [SECURITY.md](../SECURITY.md). Requests reject redirects and disable caching. Credentials remain in a private client closure and are excluded from storage, reports and page messaging. Account changes stop the operation.
+The direct transport is confined to the same-origin session, inventory, recoverable Trash and optional native failure-folder paths listed in [SECURITY.md](../SECURITY.md). Requests reject redirects and disable caching. Credentials remain in a private client closure and are excluded from storage, reports and page messaging. Account changes stop the operation.
 
-The manifest uses `activeTab`, `scripting` and `storage`. It has no persistent host permission, background worker, cookie access, native messaging or remote executable resources. Local preferences and journals grant no resume authority. Their rotating slots preserve the newest verified record while another slot is written and read back.
+The manifest uses `activeTab`, `scripting` and `storage`. Its service worker only handles the explicit panel-opening keyboard command. The worker does not preview, make file-service requests, clean up files or resume operations. There is no persistent host permission, cookie access, native messaging or remote executable resources. Local preferences and journals grant no resume authority. Their rotating slots preserve the newest verified record while another slot is written and read back.
 
 Plan and run exports can expose names, exact IDs, timestamps and outcomes. Local storage is not a private backup service; review exports before sharing them.
 

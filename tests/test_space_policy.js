@@ -143,4 +143,105 @@ test('local plan export covers all metadata and exact sets with no resume author
   assert.deepEqual(array(output.targetIds),['libfile_b']);assert.deepEqual(array(output.excludedIds),['libfile_a']);
   assert(output.records.every(record=>record.name && record.id && record.reasons.length));assert.ok(Object.isFrozen(output));
 });
+test('tracked failures are withheld by default',()=>{
+  const p=plan(initial,{keepCount:1},{deferredFiles:[{id:'libfile_a'},{id:'libfile_b'}]});
+  assert.deepEqual(array(p.protectedIds),['libfile_d']);assert.deepEqual(array(p.targetIds),['libfile_c']);
+  assert.deepEqual(new Set(p.deferredIds),new Set(['libfile_a','libfile_b']));assert.equal(p.includeDeferred,false);
+  assert.deepEqual(new Set(p.deferredRecords.map(record=>record.id)),new Set(p.deferredIds));
+});
+test('deferred files still participate in global newest ranking without double-counting protection',()=>{
+  const p=plan(initial,{keepCount:1},{deferredFiles:[{id:'libfile_d'}]});
+  assert.deepEqual(array(p.protectedIds),['libfile_d']);assert.deepEqual(array(p.targetIds),['libfile_a','libfile_b','libfile_c']);
+  const view=policy.reviewPlan(p);assert.equal(view.counts.protected,1);assert.equal(view.counts.deferred,1);
+});
+for(const nowMs of [99,100,101])
+  test('explicit deferred opt-in is immediate without a time boundary at '+nowMs,()=>{
+    const p=plan(initial,{keepCount:1},{nowMs,includeDeferred:true,deferredFiles:[{id:'libfile_a'}]});
+    assert.equal(p.targetIds.includes('libfile_a'),true);assert.equal(p.deferredIds.includes('libfile_a'),false);
+  });
+test('deferred opt-in never overrides newest or age-window protection',()=>{
+  const nowMs=1000000000,cutoff=nowMs-7*86400000;
+  const records=[file('newest',nowMs),file('age',cutoff),file('old',1)];
+  const p=plan(records,{keepCount:1,minimumAgeDays:7},{nowMs,includeDeferred:true,deferredFiles:records.map(record=>({id:record.id}))});
+  assert.deepEqual(array(p.targetIds),['libfile_old']);assert.equal(p.deferredIds.length,0);
+  assert.deepEqual(array(p.protectedIds),['libfile_newest']);assert.deepEqual(array(p.ageProtectedIds),['libfile_age']);
+});
+test('unresolved interrupted retries remain withheld despite explicit opt-in',()=>{
+  const p=plan(initial,{keepCount:1},{includeDeferred:true,deferredFiles:[{id:'libfile_a',unresolved:true},{id:'libfile_b',unresolved:false}]});
+  assert.deepEqual(array(p.deferredIds),['libfile_a']);assert.deepEqual(array(p.targetIds),['libfile_b','libfile_c']);
+  const rows=new Map(policy.reviewPlan(p,{role:'deferred'}).records.map(record=>[record.id,record]));
+  assert.equal(rows.get('libfile_a').retryUnresolved,true);assert.equal(rows.get('libfile_b').retryUnresolved,false);
+  assert(rows.get('libfile_a').reasons.includes('DEFERRED_FAILURE'));
+  const exported=policy.exportPlan(p);assert.equal(exported.deferredFiles.find(entry=>entry.id==='libfile_a').unresolved,true);
+  assert.equal(exported.records.find(entry=>entry.id==='libfile_a').retryUnresolved,true);
+  assert.throws(()=>policy.targetRefreshIds({plan:p,batchIds:['libfile_a']}));
+});
+for(const unresolved of [null,0,1,'true'])
+  test('unresolved state rejects non-Boolean '+String(unresolved),()=>assert.throws(()=>plan(initial,{keepCount:1},{deferredFiles:[{id:'libfile_a',unresolved}]})));
+for(const deferredFiles of [null,{},[null],[{}],[{id:'libfile_a',retryAtMs:0}],[{id:'libfile_a',extra:'untrusted'}],
+  [{id:'file_bad'}],[{id:'libfile_foreign'}],[{id:'libfile_a'},{id:'libfile_a',unresolved:true}]])
+  test('invalid or out-of-inventory deferred metadata rejects case '+cases,()=>assert.throws(()=>plan(initial,{keepCount:1},{deferredFiles})));
+for(const includeDeferred of [null,0,1,'true'])
+  test('deferred opt-in must be explicit Boolean '+String(includeDeferred),()=>assert.throws(()=>plan(initial,{keepCount:1},{includeDeferred})));
+test('deferred input is copied and frozen without freezing caller objects',()=>{
+  const deferredFiles=[{id:'libfile_a'}],p=plan(initial,{keepCount:1},{deferredFiles});
+  deferredFiles[0].unresolved=true;deferredFiles.push({id:'libfile_b'});
+  assert.equal(p.deferredFiles.length,1);assert.equal(p.deferredFiles[0].retryAtMs,undefined);
+  assert.equal(p.deferredFiles[0].unresolved,false);
+  assert(Object.isFrozen(p.deferredFiles));assert(Object.isFrozen(p.deferredFiles[0]));assert(Object.isFrozen(p.deferredRecords));
+});
+test('exclusion edits cannot release a withheld deferred identity or expand its frozen boundary',()=>{
+  const original=plan(initial,{keepCount:2},{includeDeferred:true,deferredFiles:[{id:'libfile_a',unresolved:true}]});
+  assert.throws(()=>policy.withExclusions(original,['libfile_a']));
+  const excluded=policy.withExclusions(original,['libfile_b']),reset=policy.withExclusions(excluded,[]);
+  assert.equal(excluded.noTargets,true);assert.deepEqual(array(reset.targetIds),['libfile_b']);
+  assert.deepEqual(array(reset.deferredIds),['libfile_a']);assert.equal(reset.createdAtMs,original.createdAtMs);
+});
+test('withheld failures cannot be submitted and stay outside per-batch targeted requests',()=>{
+  const p=plan(initial,{keepCount:2},{deferredFiles:[{id:'libfile_a'}]});
+  assert.throws(()=>policy.targetRefreshIds({plan:p,batchIds:['libfile_a']}));
+  assert.equal(policy.targetRefreshIds({plan:p,batchIds:['libfile_b']}).includes('libfile_a'),false);
+  const valid=targeted(p,['libfile_b'],initial);assert.equal(valid.canSubmit,true);assert(valid.protectedIds.includes('libfile_a'));
+  assert.equal(valid.protectedRecords.some(record=>record.id==='libfile_a'),false);
+  const missing=targeted(p,['libfile_b'],initial.slice(1));assert.equal(missing.canSubmit,true);assert.equal(missing.globalInventoryVerified,false);
+});
+test('withheld-only protection is verified by final census rather than adding targeted baseline checks',()=>{
+  const p=plan(initial,{keepCount:2},{deferredFiles:[{id:'libfile_a'}]});
+  const current=initial.map(record=>record.id==='libfile_a'?{...record,createdAtMs:1}:record),result=targeted(p,['libfile_b'],current);
+  assert.equal(result.canSubmit,true);assert.equal(result.activityRegressions.length,0);
+});
+test('final reconciliation preserves withheld failures and reports exact missing protection',()=>{
+  const p=plan(initial,{keepCount:2},{deferredFiles:[{id:'libfile_a'}]});
+  const present=assess(p,initial.filter(record=>record.id!=='libfile_b'),[],{completedIds:['libfile_b']});
+  assert.equal(present.requiresReconciliation,false);assert.equal(present.remainingCount,0);assert(present.protectedIds.includes('libfile_a'));
+  assert(present.exceptions.some(entry=>entry.id==='libfile_a'&&entry.reason==='DEFERRED_FAILURE'));
+  const missing=assess(p,initial.slice(2),[],{completedIds:['libfile_b']});
+  assert.equal(missing.requiresReconciliation,true);assert(missing.missingProtectedIds.includes('libfile_a'));assert.equal(missing.finished,false);
+});
+test('deferred review and export expose all tracked rows while preserving candidate and protection roles',()=>{
+  const deferredFiles=[{id:'libfile_a'},{id:'libfile_b',unresolved:true},{id:'libfile_d'}];
+  const p=plan(initial,{keepCount:1,batchSize:1,maxBatches:1},{includeDeferred:true,deferredFiles});
+  const view=policy.reviewPlan(p,{role:'deferred'}),rows=new Map(view.records.map(record=>[record.id,record]));
+  assert.equal(view.matchedCount,3);assert.equal(view.counts.deferred,3);assert.equal(view.counts.protected,2);
+  assert.equal(rows.get('libfile_a').role,'candidate');assert.equal(rows.get('libfile_a').runOrder,1);
+  assert.equal(rows.get('libfile_b').role,'protected');assert(rows.get('libfile_b').reasons.includes('DEFERRED_FAILURE'));
+  assert(rows.get('libfile_d').reasons.includes('NEWEST_N'));assert.equal(rows.get('libfile_d').previouslyFailed,true);
+  assert.equal(policy.reviewPlan(p,{role:'deferred',query:'libfile_b'}).matchedCount,1);
+  assert.equal(policy.reviewPlan(p,{role:'candidate'}).matchedCount,2);assert.equal(policy.reviewPlan(p,{role:'protected'}).matchedCount,2);
+  assert.equal(policy.reviewPlan(p,{role:'deferred',pageSize:1,page:3}).records.length,1);
+  const output=policy.exportPlan(p);assert.equal(output.includeDeferred,true);assert.equal(output.deferredFiles.length,3);
+  assert.deepEqual(array(output.deferredIds),['libfile_b']);assert.equal(output.records.find(record=>record.id==='libfile_a').previouslyFailed,true);
+  assert.equal(output.records.find(record=>record.id==='libfile_c').previouslyFailed,false);assert.equal(output.resumeAuthority,false);
+  assert.equal(output.records.find(record=>record.id==='libfile_c').retryUnresolved,false);assert.equal(JSON.stringify(output).includes('retryAtMs'),false);
+  const excluded=policy.withExclusions(p,['libfile_a']);assert.equal(policy.reviewPlan(excluded,{role:'deferred'}).matchedCount,3);
+  assert.equal(policy.reviewPlan(excluded,{role:'deferred',query:'libfile_a'}).records[0].role,'excluded');
+});
+test('large deferred set is handled without changing retention ranking or run cap',()=>{
+  const records=Array.from({length:16000},(_,i)=>file('deferred_'+i,i+1)),deferredFiles=records.map(record=>({id:record.id}));
+  const withheld=plan(records,{keepCount:50,batchSize:5,maxBatches:1},{deferredFiles});
+  assert.equal(withheld.inventoryCount,16000);assert.equal(withheld.protectedIds.length,50);assert.equal(withheld.deferredIds.length,16000);assert.equal(withheld.targets.length,0);
+  assert.equal(policy.targetRefreshIds({plan:withheld,batchIds:[]}).length,50);
+  const opted=plan(records,{keepCount:50,batchSize:5,maxBatches:1},{deferredFiles,includeDeferred:true});
+  assert.equal(opted.targets.length,15950);assert.equal(opted.runTargets.length,5);assert.equal(policy.reviewPlan(opted,{role:'deferred'}).matchedCount,16000);
+});
 console.log(`PASS: ${cases} pure Space retention-policy cases; no UI or network accessed`);

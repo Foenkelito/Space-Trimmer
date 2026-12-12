@@ -2,7 +2,9 @@
 
 ## Keep latest files
 
-Start in **Space → All → Your items**. Use **Save preferences** in the Safari popup to set defaults for future panels. Adjust the current panel without changing those defaults.
+Start in **Space → All → Your items**. Use **Save preferences** in the Safari popup to set defaults for future panels opened from that popup. Adjust the current panel without changing those defaults.
+
+In the 0.6.5 candidate, **⌘⇧Y** (Command–Shift–Y) opens the panel directly on the current supported tab, using the defaults below rather than saved popup preferences. It does not build a preview or start cleanup. Check the settings, then choose **Preview cleanup**. Previously failed-file and failure-folder options remain off until selected for that preview.
 
 | Setting | Default | Range | What it does |
 | --- | ---: | --- | --- |
@@ -17,6 +19,22 @@ A file’s last recorded activity is the most recent time ChatGPT provides for i
 Open **Run limits** in the cleanup panel to change the batch settings. A finite cap is files per batch multiplied by maximum batches, up to the number of eligible files. **Edit limit** returns to the settings and requires a fresh preview and confirmation. Exact-file exclusions carry over while that panel remains open.
 
 After **Preview cleanup**, use **Inspect the complete frozen plan** to see names, file IDs, and protection reasons. **This run** lists exactly what may move. **Other eligible files** are outside that run. **Preserve this exact file** changes the shortlist and clears your confirmation. Review the revised list, check the authorization box, enter the displayed phrase, such as `KEEP 75`, and choose **Start cleanup**.
+
+### Previously failed files
+
+When ChatGPT reports a failed Trash move and Trimmer verifies that the file is still active, Trimmer adds it to a local failure list. Ordinary runs skip these files. Choose **Include previously failed files** before building a preview whenever you want to try them again. The option applies to that preview only. Review **This run** to see which files fit the current retention rules and run limit, then confirm as usual.
+
+The list is specific to the current account and Safari extension installation. Older reports are not imported. A confirmed Trash receipt removes a retried file from the list. If the retry outcome is uncertain, Trimmer keeps the file out of subsequent shortlists pending separate review in Space.
+
+### Optional folder for failed moves
+
+Before a preview, choose **Move failed files to the Space folder** to organize confirmed failures after the Trash run settles. The choice applies to that preview only and is included in the normal shortlist review and `KEEP N` confirmation. It can run after normal completion or a batch cap.
+
+When needed, Trimmer creates a private root folder named **Space Trimmer — Failed Trash Moves**. It files only exact targets from that run whose failed Trash result has been followed by a fresh check that they remain active. Unknown results are not moved. Trimmer verifies each moved file's exact ID and destination folder afterward and reports folder results separately. Filing a file does not free storage or count as a successful Trash move.
+
+Space may accept a folder move before its metadata becomes visible. The confirmation permits continuing with the other reviewed failures while accepted moves await verification. Keep the tab open: Trimmer checks the exact destination for up to 30 minutes and updates the report as files are confirmed. **Current report** and **Saved run log** download snapshots; download them again after later confirmations to get the latest counts. **Stop** keeps unresolved IDs recorded. Reloading, navigating away or closing Safari ends the live check; saved reports do not replay moves or resume verification automatically.
+
+The local failure list still controls retries. **Include previously failed files** can include filed files in a fresh preview, subject to the keep count, age protection and run cap. Moving a file may change its recorded activity, so it may gain age protection. Review the new preview; an earlier shortlist cannot authorize another run.
 
 **Export frozen plan** downloads the plan as JSON. **Current report** downloads the current panel state. **Saved run log** retrieves the last saved outcome, including after reload. These files can contain private names or IDs. To continue after a stop or a changed run log, build and review a fresh preview.
 

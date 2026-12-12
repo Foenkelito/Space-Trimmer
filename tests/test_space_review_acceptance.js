@@ -4,17 +4,21 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {webcrypto} = require('node:crypto');
 
 const now = Date.parse('2026-12-11T00:00:00Z');
 const id = sequence => 'libfile_' + sequence.toString(16).padStart(32, '0');
 const library = '/backend-api/files/library';
 const trash = library + '/files/delete-batch';
 const session = '/api/auth/session';
+const fixtureRoot = 'libdir_'+'a'.repeat(32);
+const fixtureFolder = 'libdir_'+'b'.repeat(32);
+const folderName = 'Space Trimmer — Failed Trash Moves';
 const sources = ['space_policy.js', 'space_api.js', 'space_sweep.js'].map(name =>
   fs.readFileSync(path.join(__dirname, '..', 'extension', name), 'utf8'));
 const plain = value => JSON.parse(JSON.stringify(value));
 
-function setup({count=60,settings={},onAuth,onInventory,onRefresh,onPost,failCooldown=false}={}) {
+function setup({count=60,settings={},onAuth,onInventory,onRefresh,onPost,failCooldown=false,fileFailuresInSpace=false}={}) {
   const active = new Map(Array.from({length:count}, (_, index) => {
     const sequence=count-index;
     return [id(sequence),{id:id(sequence),file_id:'file_'+sequence,file_name:'synthetic-'+sequence+'.txt',
@@ -33,9 +37,9 @@ function setup({count=60,settings={},onAuth,onInventory,onRefresh,onPost,failCoo
     },
     async remove(key) { delete db[key]; }
   };
-  const ctx=vm.createContext({URL,AbortController,Date,setTimeout,clearTimeout,location:{href:'https://chatgpt.com/space?tab=all'},
+  const ctx=vm.createContext({URL,URLSearchParams,AbortController,Date,setTimeout,clearTimeout,TextEncoder,crypto:webcrypto,location:{href:'https://chatgpt.com/space?tab=all'},
     browser:{storage:{local:storage}}});
-  const state={active,db,auths:0,inventoryReads:0,refreshes:0,posts:[],requests:[]};
+  const state={active,db,auths:0,inventoryReads:0,refreshes:0,posts:[],requests:[],folder:null,moves:[]};
   const newest = sequence => { active.get(id(sequence)).updated_at=new Date(now).toISOString(); };
   state.newest=newest;
   state.load=()=>sources.forEach(source=>vm.runInContext(source,ctx));
@@ -50,7 +54,43 @@ function setup({count=60,settings={},onAuth,onInventory,onRefresh,onPost,failCoo
       if (await onAuth?.(state)===429) return rateLimited();
       return response({account:{id:'fixture-account'},user:{id:'fixture-user'},accessToken:'synthetic-only'});
     }
-    const body=JSON.parse(options.body);
+    const body=options.body===undefined ? undefined : JSON.parse(options.body);
+    if (endpoint===library+'/directories/path') {
+      assert.equal(options.method,'GET');
+      return response({items:[{id:fixtureRoot,is_root:true}]});
+    }
+    if (endpoint===library+'/nodes') {
+      assert.equal(options.method,'GET');
+      assert.equal(new URL(url).searchParams.get('include_hidden_files'),'false');
+      return response({items:state.folder?[state.folder]:[],cursor:null});
+    }
+    if (endpoint===library+'/directories') {
+      assert.equal(options.method,'POST');
+      assert.equal(state.folder,null,'the folder must be reused');
+      assert.deepEqual(body,{name:folderName,parent_directory_id:null});
+      state.folder={id:fixtureFolder,kind:'directory',name:folderName,parent_directory_id:fixtureRoot,access_kind:'owned',is_shared:false};
+      return response({id:fixtureFolder,parent_directory_id:fixtureRoot});
+    }
+    const folderMove=endpoint.match(/^\/backend-api\/files\/library\/files\/(libfile_[0-9a-f]{32})\/move$/);
+    if (folderMove) {
+      const [,fileKey]=folderMove;
+      assert.equal(options.method,'PATCH');
+      assert.deepEqual(body,{directory_id:fixtureFolder});
+      assert.equal((await state.journal.read()).folderMoves.pendingId,fileKey);
+      state.moves.push(fileKey);
+      active.get(fileKey).directory_id=fixtureFolder;
+      return response({success:true});
+    }
+    const fileDetail=endpoint.match(/^\/backend-api\/files\/library\/files\/(libfile_[0-9a-f]{32})$/);
+    if (fileDetail) {
+      const [,fileKey]=fileDetail;
+      assert.equal(options.method,'GET');
+      assert.equal(body,undefined);
+      assert.equal(new URL(url).search,'');
+      assert.equal((await state.journal.read()).folderMoves.pendingId,fileKey);
+      assert.equal(state.moves.at(-1),fileKey);
+      return response(active.get(fileKey));
+    }
     if (endpoint===library) {
       assert.equal(body.include_hidden_files,false);
       if (body.allowlist_ids) {
@@ -72,12 +112,12 @@ function setup({count=60,settings={},onAuth,onInventory,onRefresh,onPost,failCoo
     if (custom===429) return rateLimited();
     return response(custom ?? {files:ids.map(key=>({library_file_id:key,success:active.delete(key)}))});
   }
-  state.open=()=>{
+  state.open=(includeDeferred=false)=>{
     const api=ctx.LocalChatGPTSpaceSweep;
     state.policy=ctx.LCLTSpacePolicy;
     state.journal=api.createJournal();
     state.runner=api.createRunner({client:ctx.LCLTSpaceAPI.createClient({fetchImpl,now:()=>now}),journal:state.journal,
-      settings:{...state.policy.FIRST_RUN_SETTINGS,...settings},now:()=>now,idFactory:()=> 'synthetic-run',wait:async()=>{}});
+      settings:{...state.policy.FIRST_RUN_SETTINGS,...settings},now:()=>now,idFactory:()=> 'synthetic-run',wait:async()=>{},fileFailuresInSpace,includeDeferred});
     return state.runner;
   };
   state.open();
@@ -179,6 +219,28 @@ const interrupted=(runId,pendingId)=>({schema:'space-retention-run/v1',phase:'UN
     const requestCount=f.requests.length;
     f.open();await assert.rejects(()=>f.runner.preview(),{code:'SPACE_API_RATE_LIMIT'});
     assert.equal(f.requests.length,requestCount);
+  }
+  {
+    let first=true;
+    const f=setup({fileFailuresInSpace:true,settings:{batchSize:1},onPost(_state,ids){
+      if (first) {first=false;return {files:[{library_file_id:ids[0],success:false}]};}
+    }});
+    await f.runner.preview();
+    const filed=await f.runner.run();
+    assert.deepEqual(plain(filed.succeededIds),[]);
+    assert.deepEqual(plain(filed.failedIds),[id(1)]);
+    assert.deepEqual(plain(filed.folderMoves.movedIds),[id(1)]);
+    assert.deepEqual(f.moves,[id(1)]);
+    assert.equal(f.active.get(id(1)).directory_id,fixtureFolder);
+    f.open();
+    assert.ok(!(await f.runner.preview()).eligibleTargetIds.includes(id(1)));
+    f.runner.dispose();
+    f.open(true);
+    assert.deepEqual(plain((await f.runner.preview()).runTargetIds),[id(1)]);
+    const retried=await f.runner.run();
+    assert.deepEqual(plain(retried.succeededIds),[id(1)]);
+    assert.equal(f.active.has(id(1)),false);
+    assert.deepEqual(f.moves,[id(1)]);
   }
   console.log('PASS: external review acceptance cases through real policy, runner, transport and journal; synthetic service only');
 })().catch(error=>{console.error(error);process.exitCode=1;});

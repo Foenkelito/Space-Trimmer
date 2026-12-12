@@ -25,6 +25,8 @@ const presentation=vm.runInNewContext(uiSource.slice(uiStart,uiEnd)+';runPresent
 (async()=>{
   let saved=null;
   const client=environment.LCLTSpaceAPI.createClient();
+  const initial=await client.inventory({bindDeferredAccount:true});
+  assert.match(initial.deferredAccountKey,/^[a-f0-9]{64}$/);
   const runner=context.LocalChatGPTSpaceSweep.createRunner({client,
     journal:{async read(){return saved;},async write(value){saved=JSON.parse(JSON.stringify(value));}},
     settings:{keepCount:50,batchSize:25,pauseMs:1000,maxBatches:6,minimumAgeDays:0},wait:async()=>{}});
@@ -38,7 +40,9 @@ const presentation=vm.runInNewContext(uiSource.slice(uiStart,uiEnd)+';runPresent
   assert.equal(report.failedIds.length,0);assert.equal(report.pendingIds.length,0);assert.equal(report.resumeAuthority,false);
   assert.equal(report.completionVerified,false,'a batch cap must not claim full retention completion');
   assert.equal(presentation(plan,report,report.phase).percent,100);
-  assert.equal((await client.inventory()).records.length,1098);
+  const remaining=await client.inventory({bindDeferredAccount:true});
+  assert.equal(remaining.records.length,1098);
+  assert.equal(remaining.deferredAccountKey,initial.deferredAccountKey);
   assert.equal((await client.refreshIds(plan.protectedIds)).records.length,50);
   assert.equal(runner.isRunning(),false);
   console.log('PASS: synthetic capped fixture: 1,198 eligible; 150 confirmed moves in 6 batches; 100% run-capacity display; 50 protected; no account or network');
