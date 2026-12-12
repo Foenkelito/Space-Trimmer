@@ -18,11 +18,11 @@ the web server maps that prefix to `site/`.
 
 ## Safari public beta
 
-The website’s **Download for Safari** buttons target the v0.6.4 extension-only
+The website’s **Download for Safari** buttons target the v0.6.5 extension-only
 asset:
 
 ```text
-https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.4/Space-Trimmer-0.6.4-Safari.zip
+https://github.com/Foenkelito/Space-Trimmer/releases/download/v0.6.5/Space-Trimmer-0.6.5-Safari.zip
 ```
 
 This publication copy is used only after the published asset has been downloaded
@@ -34,10 +34,10 @@ GitHub's generated **Source code (zip)** is the full source archive, not the
 Safari install package. A trusted source checkout can also supply `extension/`.
 A new release needs its own asset verification before these buttons are changed.
 
-The review copy includes a separate note for the unreleased 0.6.5 source
-candidate. It does not change the 0.6.4 download, screenshot version or structured
-software version. Candidate documentation distinguishes offline checks from
-installed validation; publishing these notes does not publish a 0.6.5 package.
+The release copy points to 0.6.5 and keeps the homepage version label and
+structured software version aligned. The screenshot remains labelled with its
+actual interface version. Validation copy links to the recorded test scope;
+publishing a website does not establish that an extension was tested or released.
 
 ## Publish the website after approval
 

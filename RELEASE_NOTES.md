@@ -1,16 +1,16 @@
 # Space Trimmer release notes
 
-## 0.6.5 — source candidate, unreleased
+## 0.6.5 — Public Beta
 
-The public download remains [0.6.4](https://github.com/Foenkelito/Space-Trimmer/releases/tag/v0.6.4). This candidate is prepared for review and has no published 0.6.5 installation asset.
+Use the extension-only Safari ZIP with Safari’s temporary extension installer. [Installation instructions](INSTALL.md) · [Earlier 0.6.4 release](https://github.com/Foenkelito/Space-Trimmer/releases/tag/v0.6.4)
 
 - Open the cleanup panel with **⌘⇧Y** and safe defaults. Preview and confirmation still happen in the panel.
 - Keep confirmed Trash failures in an account-specific local list. Opt into reviewing them again with **Include previously failed files**; normal retention rules still apply.
 - Optionally file this run's confirmed-active failures in **Space Trimmer — Failed Trash Moves**. Accepted receipts, verified folder moves and Trash successes remain separate.
 - Check accepted folder moves through fresh private-destination reads for up to 30 minutes. Save confirmations as they arrive, without resending moves or replaying a saved report.
-- Add static project links in About, optional support after settled successful runs, and `llms.txt` documentation discovery. Extension permissions are unchanged.
+- Add static project links in About, optional support after settled successful runs, and `llms.txt` documentation discovery. The keyboard command opens the panel, and the optional filing workflow adds scoped native folder requests. Browser permissions remain activeTab, scripting and storage.
 
-The revised verifier has offline regression coverage, including delayed visibility, current and saved reports, Stop and exact accepted-ID boundaries. Installed validation of this exact revision is pending. Earlier candidate observations are recorded separately in [TESTING.md](TESTING.md); they do not establish validation of the latest build.
+The final ZIP installed in Safari 18.6 on macOS 15.6.1. Read-only validation confirmed the shortcut, safe defaults, preview, search, pagination, resizing, exclusions and editable run limits. The delayed folder verifier was tested offline. [Test results and limits](TESTING.md)
 
 ## 0.6.4 — Public Beta
 

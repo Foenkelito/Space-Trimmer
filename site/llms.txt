@@ -8,7 +8,7 @@ Base URL: https://foenkelito.github.io/Space-Trimmer/
 
 Space Trimmer is MIT-licensed software for Safari on macOS, independent of OpenAI and Apple. It uses the user's current signed-in ChatGPT tab.
 
-The current public download and the website's main workflow describe 0.6.4. The source checkout also contains an unreleased 0.6.5 candidate with a keyboard shortcut, local previous-failure list and optional private failure folder. Check the installed version before using candidate controls. The revised folder verifier has offline coverage; installed validation of that exact revision is pending. Earlier candidate checks do not establish the latest revision's behavior.
+The current public release and this documentation describe 0.6.5. It includes a keyboard shortcut, local previous-failure tracking and optional filing in a private Space folder. Check the installed version and see the test results for scope. Accepted folder moves may need read-only verification for up to 30 minutes; keep the tab open and download reports again after later confirmations. Saved reports do not replay moves.
 
 Files are ranked by last recorded activity. A preview, an exact-file review and the panel's confirmation controls come before cleanup. Opening the panel moves nothing. Space Trimmer never empties Trash; ChatGPT and workspace policy control recovery. Reports can contain private filenames and IDs.
 
@@ -28,4 +28,4 @@ Voluntary support for independent development is available through [Ko-fi](https
 - [Bulk delete ChatGPT files](guides/bulk-delete-chatgpt-files/): ChatGPT's own controls and reviewed Space Trimmer batches.
 - [Free up ChatGPT storage](guides/free-chatgpt-storage/): Saved-file storage, upload-rate limits and Trash.
 - [Delete old files while keeping recent work](guides/delete-old-chatgpt-files/): Last recorded activity and extra age protection.
-- [Use Space Trimmer with an AI agent](guides/for-ai-agents/): The published 0.6.4 Safari workflow and a separate note on the unreleased candidate.
+- [Use Space Trimmer with an AI agent](guides/for-ai-agents/): The 0.6.5 Safari workflow, failed-file options and separate report states.

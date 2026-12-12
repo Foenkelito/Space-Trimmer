@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.5 (unreleased)
+## 0.6.5
 
 - Open the cleanup panel directly with **⌘⇧Y** on **Space → All → Your items**. The shortcut uses safe defaults and leaves preview and cleanup to the panel. Keep the toolbar popup for saved settings; extension permissions are unchanged.
 - Add static website, GitHub and Ko-fi links to About. They open in a new tab without adding runtime requests or permissions.
@@ -8,7 +8,7 @@
 - Keep confirmed Trash failures in a local list. Use **Include previously failed files** to review them in a later cleanup.
 - Offer **Move failed files to the Space folder** per preview. File exact confirmed-active failures in a private native folder after Trash settles, verify their destination and report those moves separately. The local retry list and normal retention rules still apply; no new extension permissions are added.
 - Verify accepted folder moves together through fresh private-destination reads, with a shared 30-minute deadline. Journal later confirmations and keep current and saved reports aligned without resending moves.
-- Add `llms.txt` and page discovery links for project documentation. Keep 0.6.4 as the public download while 0.6.5 remains a source candidate; the revised verifier has offline coverage only.
+- Add `llms.txt` and page discovery links for project documentation. [See test results for scope](TESTING.md).
 
 ## 0.6.4
 

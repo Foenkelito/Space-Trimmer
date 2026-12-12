@@ -4,7 +4,7 @@
 
 Start in **Space → All → Your items**. Use **Save preferences** in the Safari popup to set defaults for future panels opened from that popup. Adjust the current panel without changing those defaults.
 
-In the 0.6.5 candidate, **⌘⇧Y** (Command–Shift–Y) opens the panel directly on the current supported tab, using the defaults below rather than saved popup preferences. It does not build a preview or start cleanup. Check the settings, then choose **Preview cleanup**. Previously failed-file and failure-folder options remain off until selected for that preview.
+In 0.6.5, **⌘⇧Y** (Command–Shift–Y) opens the panel directly on the current supported tab, using the defaults below rather than saved popup preferences. It does not build a preview or start cleanup. Check the settings, then choose **Preview cleanup**. Previously failed-file and failure-folder options remain off until selected for that preview.
 
 | Setting | Default | Range | What it does |
 | --- | ---: | --- | --- |
