@@ -10,7 +10,7 @@ Use the extension-only Safari ZIP with Safari’s temporary extension installer.
 - Check accepted folder moves through fresh private-destination reads for up to 30 minutes. Save confirmations as they arrive, without resending moves or replaying a saved report.
 - Add static project links in About, optional support after settled successful runs, and `llms.txt` documentation discovery. The keyboard command opens the panel, and the optional filing workflow adds scoped native folder requests. Browser permissions remain activeTab, scripting and storage.
 
-The final ZIP installed in Safari 18.6 on macOS 15.6.1. Read-only validation confirmed the shortcut, safe defaults, preview, search, pagination, resizing, exclusions and editable run limits. The delayed folder verifier was tested offline. [Test results and limits](TESTING.md)
+The final ZIP installed in Safari 18.6 on macOS 15.6.1. Read-only checks covered the shortcut, safe defaults, preview, search, pagination, resizing, exclusions and editable run limits. A one-file live test confirmed a move to Trash, native restore and the optional Ko-fi link after completion. Delayed folder verification was tested offline. [Test results and limits](TESTING.md)
 
 ## 0.6.4 — Public Beta
 
